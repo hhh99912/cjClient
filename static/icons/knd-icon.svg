@@ -1,0 +1,158 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <!-- Main gradient: electric blue to cyan -->
+    <linearGradient id="primGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00b4ff" />
+      <stop offset="50%" stop-color="#00e5ff" />
+      <stop offset="100%" stop-color="#0066dd" />
+    </linearGradient>
+    <!-- Secondary gradient: deeper blue for depth -->
+    <linearGradient id="secGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0055bb" />
+      <stop offset="100%" stop-color="#0099ee" />
+    </linearGradient>
+    <!-- Gold accent -->
+    <linearGradient id="goldGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffd700" />
+      <stop offset="100%" stop-color="#ffaa00" />
+    </linearGradient>
+    <!-- Glow filter -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowStrong" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- Inner shadow -->
+    <filter id="innerShadow">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/>
+      <feOffset dx="0" dy="2"/>
+      <feComposite in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- ===== OUTER RING ===== -->
+  <!-- Faint glow ring -->
+  <circle cx="128" cy="128" r="112" fill="none" stroke="url(#primGrad)" stroke-width="8" opacity="0.15" filter="url(#glowStrong)" />
+  <!-- Main ring -->
+  <circle cx="128" cy="128" r="112" fill="none" stroke="url(#primGrad)" stroke-width="3" opacity="0.5" />
+  <!-- Gold accent segment -->
+  <circle cx="128" cy="128" r="112" fill="none" stroke="url(#goldGrad)" stroke-width="3"
+    stroke-dasharray="35 900" stroke-dashoffset="-15" stroke-linecap="round" opacity="0.7" />
+
+  <!-- ===== INNER BASE ===== -->
+  <circle cx="128" cy="128" r="104" fill="rgba(4,10,30,0.6)" stroke="rgba(0,180,255,0.08)" stroke-width="1" />
+  <circle cx="128" cy="128" r="104" fill="url(#primGrad)" opacity="0.04" />
+
+  <!-- ================================================================ -->
+  <!-- ===== ARTISTIC "KND" MONOGRAM — Flowing Ribbon Design ========= -->
+  <!-- ================================================================ -->
+
+  <!--
+    The three letters are formed by a single continuous flowing ribbon
+    that weaves through the circle:
+      K → N → D
+    Each transition between letters is a smooth bezier curve.
+  -->
+
+  <!-- === K: Bold vertical + flowing diagonals === -->
+  <g filter="url(#innerShadow)">
+    <!-- K main vertical stroke (thick, elegant) -->
+    <path d="M 68,58 C 64,88 64,168 68,198"
+          stroke="url(#primGrad)" stroke-width="13" stroke-linecap="round" fill="none" />
+
+    <!-- K upper arm — flowing upward-right like an energy arc -->
+    <path d="M 72,122 C 85,100 110,78 132,68"
+          stroke="url(#primGrad)" stroke-width="9" stroke-linecap="round" fill="none" />
+
+    <!-- K lower arm — sweeping downward-right, transitions into N -->
+    <path d="M 72,135 C 90,155 110,170 135,178"
+          stroke="url(#primGrad)" stroke-width="9" stroke-linecap="round" fill="none" />
+
+    <!-- K accent — bold tip on upper arm -->
+    <circle cx="134" cy="66" r="5" fill="#00e5ff" opacity="0.9" filter="url(#glow)" />
+  </g>
+
+  <!-- === N: Zigzag flowing form, connected to K === -->
+  <g filter="url(#innerShadow)">
+    <!-- N left vertical — curves up from K lower arm -->
+    <path d="M 135,178 C 138,155 138,100 135,78"
+          stroke="url(#primGrad)" stroke-width="9" stroke-linecap="round" fill="none" />
+
+    <!-- N diagonal — smooth flowing stroke from top to bottom -->
+    <path d="M 135,78 C 155,100 162,140 168,178"
+          stroke="url(#primGrad)" stroke-width="9" stroke-linecap="round" fill="none" />
+
+    <!-- N right vertical — flowing upward -->
+    <path d="M 168,178 C 170,155 168,100 165,72"
+          stroke="url(#primGrad)" stroke-width="9" stroke-linecap="round" fill="none" />
+
+    <!-- N accent dot at the peak -->
+    <circle cx="164" cy="70" r="3.5" fill="#ffd700" opacity="0.8" filter="url(#glow)" />
+  </g>
+
+  <!-- === D: Elegant sweeping curve, completes the circle === -->
+  <g filter="url(#innerShadow)">
+    <!-- D vertical bar (shared with N's right vertical feel) -->
+    <path d="M 165,72 C 163,100 163,160 165,185"
+          stroke="url(#primGrad)" stroke-width="10" stroke-linecap="round" fill="none" />
+
+    <!-- D bowl — large sweeping arc from top to bottom -->
+    <path d="M 165,72 C 202,68 218,98 218,128 C 218,158 202,188 165,185"
+          stroke="url(#primGrad)" stroke-width="9" stroke-linecap="round" fill="none" />
+
+    <!-- D tail — subtle curl at the end -->
+    <path d="M 165,185 C 155,183 148,178 148,170"
+          stroke="url(#secGrad)" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.6" />
+  </g>
+
+  <!-- ===== INTERCONNECTING ENERGY FLOW ===== -->
+  <!-- Flowing connection lines between letters (thin circuit traces) -->
+  <g opacity="0.4">
+    <!-- K to N bridge -->
+    <path d="M 112,155 C 120,162 128,168 135,178"
+          stroke="#00ccff" stroke-width="1.5" stroke-linecap="round" fill="none" stroke-dasharray="2 3" />
+
+    <!-- N to D bridge -->
+    <path d="M 160,105 C 165,98 168,92 165,85"
+          stroke="#00ccff" stroke-width="1.5" stroke-linecap="round" fill="none" stroke-dasharray="2 3" />
+  </g>
+
+  <!-- ===== ENERGY SPARKS / ACCENTS ===== -->
+  <g filter="url(#glow)">
+    <!-- Spark at K junction -->
+    <circle cx="72" cy="128" r="3.5" fill="#ffd700" opacity="0.8" />
+
+    <!-- Spark on D curve -->
+    <circle cx="210" cy="128" r="3" fill="#00e5ff" opacity="0.7" />
+
+    <!-- Small sparks along the path -->
+    <circle cx="92" cy="88" r="2" fill="#00b4ff" opacity="0.6" />
+    <circle cx="90" cy="170" r="2" fill="#00b4ff" opacity="0.6" />
+    <circle cx="152" cy="118" r="2" fill="#00e5ff" opacity="0.5" />
+    <circle cx="192" cy="148" r="2" fill="#0088ee" opacity="0.5" />
+  </g>
+
+  <!-- ===== CIRCUIT DECORATIONS ===== -->
+  <g stroke="rgba(0,180,255,0.12)" stroke-width="1" stroke-linecap="round" fill="none">
+    <!-- Top node -->
+    <path d="M 128,18 L 128,32" />
+    <circle cx="128" cy="16" r="1.5" fill="rgba(0,180,255,0.2)" />
+    <!-- Bottom node -->
+    <path d="M 128,224 L 128,238" />
+    <circle cx="128" cy="240" r="1.5" fill="rgba(0,180,255,0.2)" />
+    <!-- Left node -->
+    <path d="M 18,128 L 32,128" />
+    <circle cx="16" cy="128" r="1.5" fill="rgba(0,180,255,0.2)" />
+    <!-- Right node -->
+    <path d="M 224,128 L 238,128" />
+    <circle cx="240" cy="128" r="1.5" fill="rgba(0,180,255,0.2)" />
+  </g>
+
+  <!-- ===== SUBTLE RING HIGHLIGHTS ===== -->
+  <path d="M 50,50 A 110,110 0 0,1 206,50"
+        stroke="rgba(0,200,255,0.06)" stroke-width="2" fill="none" />
+</svg>
