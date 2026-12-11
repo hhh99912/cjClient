@@ -82,7 +82,7 @@
     </el-row>
 
     <!-- 主表格 -->
-    <el-card shadow="never">
+    <el-card shadow="never" class="table-card">
       <div class="toolbar-wrapper">
         <div>
           <span class="title-info">实时数据库通道状态</span>
@@ -95,7 +95,7 @@
       </div>
 
       <div class="table-wrapper">
-        <el-table :data="paginatedTableData" border height="50vh" v-loading="loading" element-loading-text="加载中...">
+        <el-table :data="paginatedTableData" border height="100%" v-loading="loading" element-loading-text="加载中...">
           <el-table-column type="index" label="序号" width="60" align="center" fixed="left" />
           <el-table-column prop="ChanNo" label="通道号" width="80" align="center" />
           <el-table-column prop="ChanCode" label="通道名称" min-width="200" show-overflow-tooltip />
@@ -208,7 +208,7 @@
         >
           <span class="packet-time">{{ msg.time }}</span>
           <span class="packet-type">{{ msg.type === "tx" ? "发送" : "接收" }}</span>
-          <span class="packet-data" v-html="highlightData(msg.data)"></span>
+          <span class="packet-data" v-html="highlightData(msg.data)" />
         </div>
       </div>
 
@@ -224,6 +224,10 @@
 
 <script lang="ts" setup>
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick, shallowRef } from "vue"
+
+defineOptions({
+  name: "channel"
+})
 import { ElMessage } from "element-plus"
 import {
   Search,
@@ -238,9 +242,7 @@ import {
 import { getAllChannelFromDB } from "@/api/pskxRtdb"
 
 const loading = ref(false)
-// const baseApiUrl = import.meta.env.VITE_BASE_API || "http://192.168.3.91:9010"
-import { getBaseApiUrl } from "@/api/config"
-const baseApiUrl = getBaseApiUrl()
+import { createEventSource } from "@/mock/sseMock"
 
 // 原始数据
 const rawData = ref<any[]>([])
@@ -425,8 +427,7 @@ const openPacketDialog = (row: any) => {
   if (messageBatchTimer) clearTimeout(messageBatchTimer)
   packetDialogVisible.value = true
 
-  const sseUrl = `${baseApiUrl}/api/rtdb/sse/packet?id=${row.ChanNo}`
-  packetEventSource = new EventSource(sseUrl)
+  packetEventSource = createEventSource(`/api/rtdb/sse/packet?id=${row.ChanNo}`)
 
   packetEventSource.onmessage = (event) => {
     const raw = event.data.trim()
@@ -564,54 +565,78 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.app-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
 .search-wrapper {
-  margin-bottom: 20px;
+  flex-shrink: 0;
+  margin-bottom: 0;
   :deep(.el-card__body) {
-    padding-bottom: 2px;
+    padding: 12px 14px 0;
   }
 }
 
 .stat-row {
-  margin-bottom: 20px;
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  :deep(.el-card__body) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+  }
 }
 
 .stat-card {
   cursor: pointer;
   transition: all 0.3s ease;
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: hidden;
   &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
   }
   :deep(.el-card__body) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px;
+    padding: 12px 16px;
   }
   .stat-content {
     .stat-number {
-      font-size: 32px;
+      font-size: 26px;
       font-weight: bold;
       line-height: 1.2;
     }
     .stat-label {
-      font-size: 14px;
-      margin-top: 8px;
-      opacity: 0.8;
+      font-size: 13px;
+      margin-top: 4px;
+      opacity: 0.85;
     }
   }
   .stat-icon-wrapper {
-    width: 54px;
-    height: 54px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .stat-icon {
-    font-size: 32px;
+    font-size: 26px;
   }
 }
 
@@ -657,10 +682,11 @@ onMounted(() => {
 }
 
 .toolbar-wrapper {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 .title-info {
   font-size: 16px;
@@ -669,8 +695,10 @@ onMounted(() => {
 }
 
 .table-wrapper {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  overflow-x: auto;
+  overflow: hidden;
   :deep(.el-table) {
     width: 100%;
   }
@@ -682,7 +710,8 @@ onMounted(() => {
 }
 
 .pager-wrapper {
-  margin-top: 15px;
+  flex-shrink: 0;
+  margin-top: 10px;
   display: flex;
   justify-content: flex-end;
 }

@@ -38,7 +38,7 @@ const defaultSettings: LayoutSettings = {
   layoutMode: LayoutModeEnum.Left,
   showSettings: false,
   showTagsView: false,
-  fixedHeader: false,
+  fixedHeader: true,
   showFooter: false,
   showLogo: true,
   showNotify: false,
@@ -52,4 +52,4 @@ const defaultSettings: LayoutSettings = {
 }
 
 /** 项目配置 */
-export const layoutSettings: LayoutSettings = { ...defaultSettings, ...getConfigLayout() }
+export const layoutSettings: LayoutSettings = { ...defaultSettings, ...getConfigLayout(), fixedHeader: true }

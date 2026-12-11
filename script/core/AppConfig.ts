@@ -20,7 +20,7 @@ export class AppConfig {
   /** 是否为开发模式 */
   static readonly IS_DEV_MODE = !app.isPackaged
   /** 项目名称 */
-  static readonly PROJECT_NAME = PKG.name // same as build.productName
+  static readonly PROJECT_NAME = (PKG as any).build?.productName || PKG.name
   /** 版本号 */
   static readonly APP_VERSION = PKG.version
 
@@ -69,27 +69,30 @@ export class AppConfig {
   static readonly DIR_ROOT = this.IS_DEV_MODE ? this.DIR_APP : NodePath.resolve(this.DIR_RESOURCES, "..")
 
   /** 可执行文件路径 */
-  static readonly PATH_EXEC = NodePath.resolve(this.DIR_ROOT, this.IS_MACOS ? "MacOS" : "", this.PROJECT_NAME)
+  static readonly PATH_EXEC = NodePath.resolve(
+    this.DIR_ROOT,
+    this.IS_MACOS ? "MacOS" : "",
+    `${this.PROJECT_NAME}${this.IS_WIN32 ? ".exe" : ""}`
+  )
 
   //#endregion
 
   /** 程序名称 */
   static getAppTitle(withVersion?: boolean) {
     const suffix = this.IS_DEV_MODE || withVersion ? ` | v${this.APP_VERSION}` : ""
-    return `${import.meta.env.VITE_APP_TITLE || this.PROJECT_NAME}${suffix}`
+    return `${process.env.VITE_APP_TITLE || this.PROJECT_NAME}${suffix}`
   }
 
   /** 程序图标 */
   static getAppLogo(usePng?: boolean) {
     const size = 256
     const logoList = {
-      // win32: `icons/logo_${size}x${size}.ico`,
-      win32: `icons/logo_${size}x${size}.png`,
+      win32: `icons/logo_${size}x${size}.ico`,
       darwin: `icons/logo_${size}x${size}.icns`,
       linux: `icons/logo_${size}x${size}.png`
     }
-    const type = usePng ? "linux" : process.platform
-    return NodePath.join(this.DIR_STATIC, logoList[type])
+    const type = usePng ? "linux" : (process.platform as keyof typeof logoList)
+    return NodePath.join(this.DIR_STATIC, logoList[type] || logoList.linux)
   }
 
   /** 运行地址/路径 */
@@ -117,25 +120,35 @@ export class AppConfig {
     global.ClientVersion = this.APP_VERSION
   }
 
+  /** 计算适配当前屏幕工作区的初始窗口尺寸 */
+  static getInitialWindowBounds(): { width: number; height: number; shouldMaximize: boolean } {
+    const areaSize = screen.getPrimaryDisplay().workAreaSize
+    const shouldMaximize = areaSize.width <= 1680 || areaSize.height <= 960
+    const width = Math.min(1600, Math.max(1024, Math.floor(areaSize.width * 0.94)))
+    const height = Math.min(960, Math.max(700, Math.floor(areaSize.height * 0.94)))
+    return { width, height, shouldMaximize }
+  }
+
+  /** 根据分辨率自动调节桌面端缩放比例，避免高分屏/125%-150% DPI 下界面偏大溢出 */
+  static applyAutoZoom(win: BrowserWindow | null) {
+    if (!win || win.isDestroyed()) return 1
+    const areaSize = screen.getPrimaryDisplay().workAreaSize
+    const zoomFactor = Math.max(0.76, Math.min(0.95, areaSize.width / 1720, areaSize.height / 960))
+    const rounded = Number(zoomFactor.toFixed(2))
+    win.webContents.setZoomFactor(rounded)
+    return rounded
+  }
+
   /** 根据分辨率适配窗口大小 */
   static adaptByScreen(dto: WinStateDTO, win: BrowserWindow | null) {
-    const devSize = { width: 1920, height: 1080 }
-    // const devSize = { width: 3440, height: 1440 }
+    const devSize = { width: 1720, height: 960 }
     const areaSize = screen.getPrimaryDisplay().workAreaSize
-    // const areaSize = { width: 3440, height: 1440 }
-    // const areaSize = { width: 2160, height: 1440 }
-    // const areaSize = { width: 1920, height: 1440 }
-    // const areaSize = { width: 1600, height: 1200 }
-    // const areaSize = { width: 1440, height: 900 }
-    // const areaSize = { width: 1280, height: 768 }
-    // const areaSize = { width: 1024, height: 768 }
-    // const areaSize = { width: 800, height: 600 }
-    const zoomFactor = Math.min(1, areaSize.width / devSize.width, areaSize.height / devSize.height)
-    const realSize = { width: 0, height: 0 }
-    realSize.width = Math.floor(dto.width * zoomFactor)
-    realSize.height = Math.floor(dto.height * zoomFactor)
-    win?.webContents.setZoomFactor(zoomFactor)
-    // console.log(zoomFactor, realSize)
+    const zoomFactor = Math.max(0.76, Math.min(0.95, areaSize.width / devSize.width, areaSize.height / devSize.height))
+    const realSize = {
+      width: Math.min(areaSize.width, Math.floor(dto.width * zoomFactor)),
+      height: Math.min(areaSize.height, Math.floor(dto.height * zoomFactor))
+    }
+    win?.webContents.setZoomFactor(Number(zoomFactor.toFixed(2)))
     return realSize
   }
 }

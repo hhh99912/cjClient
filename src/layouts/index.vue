@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { watchEffect } from "vue"
+import { onMounted, watchEffect } from "vue"
 import { storeToRefs } from "pinia"
 import { useSettingsStore } from "@/store/modules/settings"
 import useResize from "./hooks/useResize"
@@ -12,9 +12,14 @@ import TopMode from "./TopMode.vue"
 import LeftTopMode from "./LeftTopMode.vue"
 import { Settings, RightPanel } from "./components"
 import { getCssVar, setCssVar } from "@/utils/css"
+import { preloadAllRoutes } from "@/router"
 
 /** Layout 布局响应式 */
 useResize()
+
+onMounted(() => {
+  preloadAllRoutes()
+})
 
 const { setWatermark, clearWatermark } = useWatermark()
 const { isMobile } = useDevice()

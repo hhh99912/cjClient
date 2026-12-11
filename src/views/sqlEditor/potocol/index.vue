@@ -17,7 +17,7 @@
     </el-card>
 
     <!-- 主表格 -->
-    <el-card v-loading="loading" shadow="never">
+    <el-card v-loading="loading" shadow="never" class="table-card">
       <div class="toolbar-wrapper">
         <div>
           <el-button type="primary" :icon="CirclePlus" @click="showCreateDialog">新增规约</el-button>
@@ -30,7 +30,7 @@
       </div>
 
       <div class="table-wrapper">
-        <el-table :data="tableData" border style="width: 100%; height: 70vh">
+        <el-table :data="tableData" border height="100%" style="width: 100%">
           <el-table-column type="index" label="序号" width="60" align="center" />
           <el-table-column prop="规约号" label="规约号" width="100" align="center" />
           <el-table-column prop="规约名" label="规约名称" min-width="200" />
@@ -85,6 +85,10 @@
 
 <script lang="ts" setup>
 import { ref, reactive, onMounted } from "vue"
+
+defineOptions({
+  name: "potocol"
+})
 import { ElMessage, ElMessageBox, type FormInstance } from "element-plus"
 import { Search, Refresh, CirclePlus, RefreshRight } from "@element-plus/icons-vue"
 import { getAllProtocolFromDB, updateProtocolApi, createProtocolApi, deleteProtocolByIdApi } from "@/api/pskxDB"
@@ -241,25 +245,53 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.app-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
 .search-wrapper {
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  flex-shrink: 0;
   :deep(.el-card__body) {
-    padding-bottom: 2px;
+    padding: 12px 16px 2px;
+  }
+}
+
+.table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  :deep(.el-card__body) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
   }
 }
 
 .toolbar-wrapper {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 20px;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .table-wrapper {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  overflow-x: auto;
+  overflow: hidden;
 
   :deep(.el-table) {
     width: 100%;
+    height: 100%;
   }
 }
 

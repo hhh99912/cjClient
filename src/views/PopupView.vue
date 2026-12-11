@@ -87,7 +87,7 @@
               </div>
             </div>
           </template>
-          <div class="chart-container" ref="chartRef"></div>
+          <div class="chart-container" ref="chartRef" />
         </el-card>
       </el-col>
     </el-row>
@@ -110,7 +110,7 @@
         </div>
       </template>
 
-      <el-table :data="tableData" border style="width: 100%" v-loading="loading">
+      <el-table :data="tableData" border height="100%" style="width: 100%; flex: 1; min-height: 0" v-loading="loading">
         <el-table-column prop="id" label="ID" width="80" align="center" />
         <el-table-column prop="name" label="设备名称" min-width="120" />
         <el-table-column prop="value" label="数值" width="120" sortable>
@@ -419,9 +419,14 @@ const closePopup = () => {
   })
     .then(() => {
       try {
-        const { ipcRenderer } = require("electron")
-        ipcRenderer.send("close-popup")
-      } catch (error) {
+        const electronRequire = (window as any).require
+        if (electronRequire) {
+          const { ipcRenderer } = electronRequire("electron")
+          ipcRenderer.send("close-popup")
+        } else {
+          window.close()
+        }
+      } catch {
         window.close()
       }
     })
@@ -492,9 +497,12 @@ onMounted(() => {
   // 点击页面时通知主窗口置顶
   document.addEventListener("click", () => {
     try {
-      const { ipcRenderer } = require("electron")
-      ipcRenderer.send("popup-focused")
-    } catch (error) {
+      const electronRequire = (window as any).require
+      if (electronRequire) {
+        const { ipcRenderer } = electronRequire("electron")
+        ipcRenderer.send("popup-focused")
+      }
+    } catch {
       // 忽略
     }
   })
@@ -526,7 +534,7 @@ onMounted(() => {
 <style scoped lang="scss">
 .popup-container {
   height: 100vh;
-  padding: 20px;
+  padding: 14px;
   background: #f0f2f5;
   display: flex;
   flex-direction: column;
@@ -535,9 +543,10 @@ onMounted(() => {
 
 .popup-header {
   display: flex;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 
   .header-left {
     display: flex;
@@ -546,7 +555,7 @@ onMounted(() => {
 
     h2 {
       margin: 0;
-      font-size: 20px;
+      font-size: 18px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -560,26 +569,27 @@ onMounted(() => {
 }
 
 .statistics-row {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
 }
 
 .stat-card {
   background: white;
   border-radius: 8px;
-  padding: 16px 20px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 
   .stat-icon {
-    width: 48px;
-    height: 48px;
+    width: 42px;
+    height: 42px;
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
+    font-size: 22px;
     flex-shrink: 0;
   }
 
@@ -587,12 +597,12 @@ onMounted(() => {
     flex: 1;
 
     .stat-label {
-      font-size: 14px;
+      font-size: 13px;
       color: #909399;
     }
 
     .stat-value {
-      font-size: 24px;
+      font-size: 20px;
       font-weight: bold;
       color: #303133;
     }
@@ -609,18 +619,21 @@ onMounted(() => {
 
 .chart-container {
   width: 100%;
-  height: 250px;
+  height: 180px;
 }
 
 .table-card {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 
   :deep(.el-card__body) {
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
 
   .card-header {
@@ -630,7 +643,7 @@ onMounted(() => {
   }
 
   .pagination-wrapper {
-    margin-top: 16px;
+    margin-top: 10px;
     display: flex;
     justify-content: flex-end;
     flex-shrink: 0;

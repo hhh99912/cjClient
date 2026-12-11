@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="de-layout">
     <header class="de-topbar">
       <div class="de-top-left">

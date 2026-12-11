@@ -1,22 +1,38 @@
-import EleLog from "electron-log/renderer"
 import IpcDict from "@/constants/ipc-dict"
 
-EleLog.transports.console.format = `[{y}-{m}-{d} {h}:{i}:{s}.{ms}] => {text}`
+const electronRequire = typeof window !== "undefined" ? (window as any).require : undefined
 
-if (process.platform === "win32") {
-  Object.assign(console, EleLog.functions)
-} else {
-  Object.keys(EleLog.functions).forEach((fn) => {
-    if (fn in console) {
-      console[fn] = function (...params: any[]) {
-        window.vIpcRenderer.send(IpcDict.CODE_02001, "console", ...params)
-      }
-    }
-  })
+const noopIpcRenderer = {
+  send: () => {},
+  on: () => noopIpcRenderer,
+  once: () => noopIpcRenderer,
+  removeListener: () => noopIpcRenderer,
+  removeAllListeners: () => noopIpcRenderer,
+  invoke: async () => null
 }
 
-window.vRemote = require("@electron/remote")
-window.vIpcRenderer = require("electron")["ipcRenderer"]
+let remoteStub: any = {}
+let ipcStub: any = noopIpcRenderer
+
+if (electronRequire) {
+  try {
+    remoteStub = electronRequire("@electron/remote")
+  } catch {
+    remoteStub = {}
+  }
+  try {
+    ipcStub = electronRequire("electron")?.ipcRenderer ?? noopIpcRenderer
+  } catch {
+    ipcStub = noopIpcRenderer
+  }
+}
+
+window.vRemote = remoteStub
+window.vIpcRenderer = ipcStub
 window.vLog = (logName: string, ...params: any[]) => {
-  window.vIpcRenderer.send(IpcDict.CODE_02001, logName, ...params)
+  if (electronRequire) {
+    window.vIpcRenderer.send(IpcDict.CODE_02001, logName, ...params)
+  } else {
+    console.log(`[${logName}]`, ...params)
+  }
 }

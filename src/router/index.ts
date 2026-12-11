@@ -1,8 +1,76 @@
 import { type RouteRecordRaw, createRouter } from "vue-router"
 import { history, flatMultiLevelRoutes } from "./helper"
 import routeSettings from "@/config/route"
+import LoginView from "@/views/login/index.vue"
 
 const Layouts = () => import("@/layouts/index.vue")
+
+const routeLoaders: Record<string, () => Promise<unknown>> = {
+  "/dashboard": () => import("@/views/dashboard/index.vue"),
+  "/sqlEditor/channel": () => import("@/views/sqlEditor/channel/index.vue"),
+  "/sqlEditor/device": () => import("@/views/sqlEditor/device/index.vue"),
+  "/sqlEditor/zfConfig": () => import("@/views/sqlEditor/zfConfig/index.vue"),
+  "/sqlEditor/potocol": () => import("@/views/sqlEditor/potocol/index.vue"),
+  "/sqlEditor/chanType": () => import("@/views/sqlEditor/chanType/index.vue"),
+  "/sqlEditor/pointList": () => import("@/views/sqlEditor/pointList/index.vue"),
+  "/sqlEditor/hisDataCfg": () => import("@/views/sqlEditor/hisDataCfg/index.vue"),
+  "/rdbMonitor/channel": () => import("@/views/rdbMonitor/channel/index.vue"),
+  "/rdbMonitor/device": () => import("@/views/rdbMonitor/device/index.vue"),
+  "/rdbMonitor/log": () => import("@/views/rdbMonitor/log/index.vue"),
+  "/rdbMonitor/monitor": () => import("@/views/rdbMonitor/monitor/index.vue"),
+  "/superSet/logic": () => import("@/views/superSet/logic/index.vue"),
+  "/superSet/logicGraph": () => import("@/views/superSet/logicGraph/index.vue"),
+  "/superSet/logicManual": () => import("@/views/superSet/logicManual/index.vue")
+}
+
+const preloadedCache = new Map<string, Promise<unknown>>()
+let allPreloaded = false
+
+/** 按路由路径预加载组件模块（去重缓存） */
+export function preloadRoute(path: string): Promise<unknown> | undefined {
+  const loader = routeLoaders[path]
+  if (!loader) return undefined
+  let cached = preloadedCache.get(path)
+  if (!cached) {
+    cached = loader().catch(() => {
+      preloadedCache.delete(path)
+    })
+    preloadedCache.set(path, cached)
+  }
+  return cached
+}
+
+/** 在进入主布局后于空闲时间分批预加载所有左侧菜单页面，避免首次点击路由卡顿 */
+export function preloadAllRoutes(): void {
+  if (allPreloaded) return
+  allPreloaded = true
+
+  const paths = Object.keys(routeLoaders)
+  let index = 0
+  const batchSize = 3
+
+  const loadNextBatch = () => {
+    const end = Math.min(index + batchSize, paths.length)
+    const tasks: Promise<unknown>[] = []
+    for (; index < end; index++) {
+      const p = preloadRoute(paths[index])
+      if (p) tasks.push(p)
+    }
+    if (index < paths.length) {
+      Promise.allSettled(tasks).then(() => {
+        if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+          ;(
+            window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }
+          ).requestIdleCallback(loadNextBatch, { timeout: 300 })
+        } else {
+          setTimeout(loadNextBatch, 60)
+        }
+      })
+    }
+  }
+
+  setTimeout(loadNextBatch, 120)
+}
 
 /**
  * 常驻路由
@@ -39,7 +107,7 @@ export const constantRoutes: RouteRecordRaw[] = [
   },
   {
     path: "/login",
-    component: () => import("@/views/login/index.vue"),
+    component: LoginView,
     meta: {
       hidden: true
     }
@@ -51,12 +119,13 @@ export const constantRoutes: RouteRecordRaw[] = [
     children: [
       {
         path: "dashboard",
-        component: () => import("@/views/dashboard/index.vue"),
+        component: routeLoaders["/dashboard"],
         name: "Dashboard",
         meta: {
           title: "首页",
           svgIcon: "dashboard",
-          affix: true
+          affix: true,
+          keepAlive: true
         }
       }
     ]
@@ -73,7 +142,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     children: [
       {
         path: "channel",
-        component: () => import("@/views/sqlEditor/channel/index.vue"),
+        component: routeLoaders["/sqlEditor/channel"],
         name: "通道",
         meta: {
           title: "通道",
@@ -82,7 +151,7 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "device",
-        component: () => import("@/views/sqlEditor/device/index.vue"),
+        component: routeLoaders["/sqlEditor/device"],
         name: "装置",
         meta: {
           title: "装置",
@@ -91,7 +160,7 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "zfConfig",
-        component: () => import("@/views/sqlEditor/zfConfig/index.vue"),
+        component: routeLoaders["/sqlEditor/zfConfig"],
         name: "zfConfig",
         meta: {
           title: "转发配置",
@@ -100,7 +169,7 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "potocol",
-        component: () => import("@/views/sqlEditor/potocol/index.vue"),
+        component: routeLoaders["/sqlEditor/potocol"],
         name: "potocol",
         meta: {
           title: "装置规约",
@@ -109,7 +178,7 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "chanType",
-        component: () => import("@/views/sqlEditor/chanType/index.vue"),
+        component: routeLoaders["/sqlEditor/chanType"],
         name: "chanType",
         meta: {
           title: "通道类型",
@@ -118,7 +187,7 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "pointList",
-        component: () => import("@/views/sqlEditor/pointList/index.vue"),
+        component: routeLoaders["/sqlEditor/pointList"],
         name: "pointList",
         meta: {
           title: "测点表单",
@@ -127,7 +196,7 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "hisDataCfg",
-        component: () => import("@/views/sqlEditor/hisDataCfg/index.vue"),
+        component: routeLoaders["/sqlEditor/hisDataCfg"],
         name: "hisDataCfg",
         meta: {
           title: "历史数据参数",
@@ -148,7 +217,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     children: [
       {
         path: "/rdbMonitor/channel",
-        component: () => import("@/views/rdbMonitor/channel/index.vue"),
+        component: routeLoaders["/rdbMonitor/channel"],
         name: "channel",
         meta: {
           title: "通道",
@@ -157,7 +226,7 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "/rdbMonitor/device",
-        component: () => import("@/views/rdbMonitor/device/index.vue"),
+        component: routeLoaders["/rdbMonitor/device"],
         name: "device",
         meta: {
           title: "设备",
@@ -166,7 +235,7 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "/rdbMonitor/log",
-        component: () => import("@/views/rdbMonitor/log/index.vue"),
+        component: routeLoaders["/rdbMonitor/log"],
         name: "log",
         meta: {
           title: "日志",
@@ -175,7 +244,7 @@ export const constantRoutes: RouteRecordRaw[] = [
       },
       {
         path: "/rdbMonitor/monitor",
-        component: () => import("@/views/rdbMonitor/monitor/index.vue"),
+        component: routeLoaders["/rdbMonitor/monitor"],
         name: "monitor",
         meta: {
           title: "综合",
@@ -187,7 +256,7 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: "/superSet",
     component: Layouts,
-    redirect: "/superSet",
+    redirect: "/superSet/logic",
     name: "superSet",
     meta: {
       title: "高级配置",
@@ -196,7 +265,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     children: [
       {
         path: "/superSet/logic",
-        component: () => import("@/views/superSet/logic/index.vue"),
+        component: routeLoaders["/superSet/logic"],
         name: "logic",
         meta: {
           title: "逻辑计算",
@@ -204,38 +273,20 @@ export const constantRoutes: RouteRecordRaw[] = [
         }
       },
       {
-        path: "/superSet/test02",
-        component: () => import("@/views/superSet/test02/index.vue"),
-        name: "test02",
+        path: "/superSet/logicGraph",
+        component: routeLoaders["/superSet/logicGraph"],
+        name: "logicGraph",
         meta: {
-          title: "备用",
+          title: "逻辑图形设计",
           keepAlive: true
         }
       },
       {
-        path: "/superSet/powerDashboard",
-        component: () => import("@/views/superSet/powerDashboard/index.vue"),
-        name: "powerDashboard",
+        path: "/superSet/logicManual",
+        component: routeLoaders["/superSet/logicManual"],
+        name: "logicManual",
         meta: {
-          title: "电力系统大屏",
-          keepAlive: true
-        }
-      },
-      {
-        path: "/superSet/MainCanvas",
-        component: () => import("@/views/superSet/MainCanvas/index.vue"),
-        name: "MainCanvas",
-        meta: {
-          title: "画布",
-          keepAlive: true
-        }
-      },
-      {
-        path: "/superSet/SymbolEditor",
-        component: () => import("@/views/superSet/SymbolEditor/index.vue"),
-        name: "SymbolEditor",
-        meta: {
-          title: "图元编辑",
+          title: "逻辑使用手册",
           keepAlive: true
         }
       }

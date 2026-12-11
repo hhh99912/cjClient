@@ -1,11 +1,10 @@
 // src/utils/popup.ts
-import IpcDict from "../../script/tool/ipc-dict"
-
 export const openPopup = (options?: { width?: number; height?: number; title?: string; route?: string }) => {
   // 检测是否在 Electron 环境
-  if (window.electronAPI) {
+  const electronRequire = (window as any).require
+  if ((window as any).electronAPI && electronRequire) {
     // 使用 Electron IPC
-    const { ipcRenderer } = require("electron")
+    const { ipcRenderer } = electronRequire("electron")
     ipcRenderer.send("open-popup", options)
   } else {
     // Web 环境降级
@@ -17,8 +16,9 @@ export const openPopup = (options?: { width?: number; height?: number; title?: s
 }
 
 export const closeAllPopups = () => {
-  if (window.electronAPI) {
-    const { ipcRenderer } = require("electron")
+  const electronRequire = (window as any).require
+  if ((window as any).electronAPI && electronRequire) {
+    const { ipcRenderer } = electronRequire("electron")
     ipcRenderer.send("close-all-popups")
   }
 }

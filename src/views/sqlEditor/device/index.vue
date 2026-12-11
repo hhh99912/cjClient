@@ -34,7 +34,7 @@
     </el-card>
 
     <!-- 主表格 -->
-    <el-card v-loading="loading" shadow="never">
+    <el-card v-loading="loading" shadow="never" class="table-card">
       <div class="toolbar-wrapper">
         <div>
           <el-button type="primary" :icon="CirclePlus" @click="showCreateDeviceDialog">新增装置</el-button>
@@ -62,7 +62,7 @@
           :data="paginatedTableData"
           row-key="装置序号"
           border
-          height="65vh"
+          height="100%"
           @selection-change="handleSelectionChange"
           @cell-click="handleCellClick"
           @cell-contextmenu="handleCellContextMenu"
@@ -677,6 +677,10 @@
 
 <script lang="ts" setup>
 import { ref, reactive, onMounted, onBeforeUnmount, computed, nextTick } from "vue"
+
+defineOptions({
+  name: "装置"
+})
 import { ElMessage, ElMessageBox, type FormInstance, type TableInstance } from "element-plus"
 import { Search, Refresh, CirclePlus, RefreshRight, Delete } from "@element-plus/icons-vue"
 import {
@@ -1042,9 +1046,9 @@ const showCreateDeviceDialog = () => {
   // 自动计算下一个装置序号
   const maxSeq = devices.value.length > 0 ? Math.max(...devices.value.map((d) => d.装置序号)) : 0
 
-  let len = devices.value.length
+  const len = devices.value.length
   if (len > 0) {
-    let lastDev = devices.value[len - 1]
+    const lastDev = devices.value[len - 1]
     currentDevice.value = JSON.parse(JSON.stringify(lastDev))
     currentDevice.value.装置序号 = maxSeq + 1
   } else {
@@ -1417,32 +1421,61 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+.app-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
 .search-wrapper {
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  flex-shrink: 0;
   :deep(.el-card__body) {
-    padding-bottom: 2px;
+    padding: 12px 16px 2px;
+  }
+}
+
+.table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  :deep(.el-card__body) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
   }
 }
 
 .toolbar-wrapper {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 20px;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .table-wrapper {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  overflow-x: auto;
+  overflow: hidden;
 
   :deep(.el-table) {
     width: 100%;
+    height: 100%;
   }
 }
 
 .pager-wrapper {
-  margin-top: 15px;
+  margin-top: 10px;
   display: flex;
   justify-content: flex-end;
+  flex-shrink: 0;
 }
 
 .editable-cell {

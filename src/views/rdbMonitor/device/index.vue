@@ -3,6 +3,7 @@
     <DeviceList ref="deviceListRef" @view-points="handleViewPoints" @view-forward="handleViewForward" />
 
     <PointViewer
+      v-if="viewerMounted"
       ref="pointViewerRef"
       v-model:visible="dialogVisible"
       :device="currentDevice"
@@ -13,33 +14,37 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue"
+import { ref, nextTick } from "vue"
 import DeviceList from "./DeviceList.vue"
 import PointViewer from "./PointViewer.vue"
 
+defineOptions({
+  name: "device"
+})
+
 const deviceListRef = ref()
 const pointViewerRef = ref()
+const viewerMounted = ref(false)
 const dialogVisible = ref(false)
 const currentDevice = ref<any>(null)
 const dialogMode = ref<"point" | "forward">("point")
 
-const handleViewPoints = (row: any) => {
+const handleViewPoints = async (row: any) => {
   currentDevice.value = row
   dialogMode.value = "point" // 设置为测点模式
+  viewerMounted.value = true
   dialogVisible.value = true
-  // 等待 DOM 更新后打开，传入默认 Tab
-  setTimeout(() => {
-    pointViewerRef.value?.open(row, "yc")
-  }, 50)
+  await nextTick()
+  pointViewerRef.value?.open(row, "yc")
 }
 
-const handleViewForward = (row: any) => {
+const handleViewForward = async (row: any) => {
   currentDevice.value = row
   dialogMode.value = "forward" // 设置为转发模式
+  viewerMounted.value = true
   dialogVisible.value = true
-  setTimeout(() => {
-    pointViewerRef.value?.open(row, "zfyc")
-  }, 50)
+  await nextTick()
+  pointViewerRef.value?.open(row, "zfyc")
 }
 
 const handleDialogClose = () => {
@@ -50,6 +55,10 @@ const handleDialogClose = () => {
 
 <style lang="scss" scoped>
 .app-container {
-  padding: 20px;
+  padding: 12px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 </style>

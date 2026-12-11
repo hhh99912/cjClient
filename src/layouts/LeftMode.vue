@@ -57,6 +57,8 @@ $transition-time: 0.15s;
   @extend %clearfix;
   position: relative;
   width: 100%;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .route-changing {
@@ -90,23 +92,26 @@ $transition-time: 0.15s;
 }
 
 .main-container {
-  min-height: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   transition: margin-left $transition-time;
   margin-left: var(--v3-sidebar-width);
   position: relative;
 }
 
 .fixed-header {
-  position: fixed !important;
-  top: 0;
-  right: 0;
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
   z-index: 9;
-  width: calc(100% - var(--v3-sidebar-width));
-  transition: width $transition-time;
 }
 
 .layout-header {
   position: relative;
+  flex-shrink: 0;
+  width: 100%;
   z-index: 9;
   background-color: var(--v3-header-bg-color);
   box-shadow: var(--v3-header-box-shadow);
@@ -114,24 +119,10 @@ $transition-time: 0.15s;
 }
 
 .app-main {
-  min-height: calc(100vh - var(--v3-navigationbar-height));
+  flex: 1;
+  min-height: 0;
   position: relative;
   overflow: hidden;
-}
-
-.fixed-header + .app-main {
-  padding-top: var(--v3-navigationbar-height);
-  height: 100vh;
-  overflow: auto;
-}
-
-.hasTagsView {
-  .app-main {
-    min-height: calc(100vh - var(--v3-header-height));
-  }
-  .fixed-header + .app-main {
-    padding-top: var(--v3-header-height);
-  }
 }
 
 .hideSidebar {
@@ -140,9 +131,6 @@ $transition-time: 0.15s;
   }
   .main-container {
     margin-left: var(--v3-sidebar-hide-width);
-  }
-  .fixed-header {
-    width: calc(100% - var(--v3-sidebar-hide-width));
   }
 }
 
@@ -154,9 +142,6 @@ $transition-time: 0.15s;
   }
   .main-container {
     margin-left: 0px;
-  }
-  .fixed-header {
-    width: 100%;
   }
   &.openSidebar {
     position: fixed;

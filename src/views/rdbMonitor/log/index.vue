@@ -58,7 +58,7 @@
     </el-card>
 
     <!-- 工具栏 -->
-    <el-card shadow="never">
+    <el-card shadow="never" class="log-card">
       <div class="toolbar-wrapper">
         <div>
           <span>实时日志监控</span>
@@ -92,12 +92,14 @@
 
 <script lang="ts" setup>
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick, shallowRef } from "vue"
+
+defineOptions({
+  name: "log"
+})
 import { ElMessage } from "element-plus"
 import { Search, Refresh } from "@element-plus/icons-vue"
 
-// const baseApiUrl = import.meta.env.VITE_BASE_API || "http://192.168.3.91:9010"
-import { getBaseApiUrl } from "@/api/config"
-const baseApiUrl = getBaseApiUrl()
+import { createEventSource } from "@/mock/sseMock"
 // 使用 shallowRef 减少响应式开销
 const logs = shallowRef<any[]>([])
 let nextId = 0
@@ -169,12 +171,6 @@ const formatLogLine = (log: any) => {
   return `${log.time} [${sysText}] [${modText}] [${typeText}] ${log.msg} PID:${log.pid}`
 }
 
-const getLogColor = (type: number) => {
-  if (type === 2) return "#e6a23c"
-  if (type === 3 || type === 4) return "#f56c6c"
-  return "#ccc"
-}
-
 // 批量更新日志
 const flushBatch = () => {
   if (batchBuffer.length === 0) return
@@ -233,7 +229,7 @@ const addLog = (data: any) => {
 const initSSE = () => {
   if (eventSource) eventSource.close()
 
-  eventSource = new EventSource(`${baseApiUrl}/api/rtdb/sse/log`)
+  eventSource = createEventSource("/api/rtdb/sse/log")
 
   eventSource.onopen = () => {
     connected.value = true
@@ -347,17 +343,41 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.app-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+
 .search-wrapper {
-  margin-bottom: 16px;
+  flex-shrink: 0;
+  margin-bottom: 0;
   :deep(.el-card__body) {
-    padding-bottom: 2px;
+    padding: 12px 14px 0;
   }
 }
 
 .filter-card {
-  margin-bottom: 16px;
+  flex-shrink: 0;
+  margin-bottom: 0;
   :deep(.el-card__body) {
-    padding: 12px 20px;
+    padding: 10px 14px;
+  }
+}
+
+.log-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  :deep(.el-card__body) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
   }
 }
 
@@ -404,14 +424,16 @@ onMounted(() => {
 }
 
 .toolbar-wrapper {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .log-container {
-  height: 60vh;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   font-family: monospace;
   font-size: 13px;

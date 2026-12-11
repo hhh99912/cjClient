@@ -23,7 +23,7 @@ export class SSEClient {
   // 发布订阅容器：key=事件类型，value=该类型所有回调函数集合
   //Map 区分事件：realtime/alarm/message/connection
   //Set 存储回调：去重，同一个组件多次订阅不会重复触发；删除订阅方便
-  private listeners: Map<string, Set<Function>> = new Map()
+  private listeners: Map<string, Set<(data: any) => void>> = new Map()
 
   constructor(url: string) {
     this.url = url
@@ -63,7 +63,7 @@ export class SSEClient {
       }
 
       // 连接错误或断开
-      this.eventSource.onerror = (error) => {
+      this.eventSource.onerror = (_error) => {
         console.error("[SSE] 连接错误，将在3秒后重连...")
         this.isConnected = false
         this.notifyListeners("connection", { status: "disconnected" })
@@ -157,7 +157,7 @@ export class SSEClient {
    * @param callback 回调函数
    * @returns 取消订阅的函数
    */
-  subscribe(type: string, callback: Function): () => void {
+  subscribe(type: string, callback: (data: any) => void): () => void {
     if (!this.listeners.has(type)) {
       this.listeners.set(type, new Set())
     }

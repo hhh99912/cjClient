@@ -1,0 +1,6 @@
+{
+  "name": "CJ Client - SCADA & Industrial IoT Dashboard",
+  "description": "Industrial SCADA and IoT monitoring dashboard with real-time telemetry, device management, SQL configuration, and Android release support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

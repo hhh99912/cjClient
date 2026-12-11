@@ -101,6 +101,10 @@
 
 <script lang="ts" setup>
 import { ref, reactive, computed, onMounted } from "vue"
+
+defineOptions({
+  name: "hisDataCfg"
+})
 import { ElMessage, ElMessageBox, type FormInstance } from "element-plus"
 import { RefreshRight } from "@element-plus/icons-vue"
 import { getHisCfg, updateHisCfg } from "@/api/pskxDB"
@@ -213,21 +217,28 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .app-container {
-  padding: 20px;
+  padding: 12px;
   width: 100%;
   max-width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .config-card {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   width: 100%;
+
+  :deep(.el-card__header) {
+    padding: 12px 16px;
+  }
 
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-weight: 600;
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 
@@ -235,7 +246,7 @@ onMounted(() => {
   width: 100%;
 
   .el-row {
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     width: 100%;
   }
 
@@ -252,7 +263,7 @@ onMounted(() => {
   }
 
   :deep(.el-form-item) {
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
 
   :deep(.el-input) {

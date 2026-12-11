@@ -32,17 +32,19 @@ export default class AppMain {
     // 初始化完成
     app.whenReady().then(() => {
       this.printf("[main.app.初始化完成]", "<ready>")
-      this.ipcListening()
-      if (AppConfig.IS_MACOS) {
-        AppMenu.update()
-        AppMenu.ipcListening()
-      }
-      // 托盘/程序坞
-      AppTray.create()
-      AppTray.ipcListening()
-      // 主窗口
+      // 优先创建并加载主窗口，缩短首屏白屏/等待时间
       WinMain.create()
       WinMain.ipcListening()
+      this.ipcListening()
+
+      setImmediate(() => {
+        if (AppConfig.IS_MACOS) {
+          AppMenu.update()
+          AppMenu.ipcListening()
+        }
+        AppTray.create()
+        AppTray.ipcListening()
+      })
     })
 
     /** 应用被激活 */

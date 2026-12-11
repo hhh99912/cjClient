@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#051026" />
+      <stop offset="100%" stop-color="#020612" />
+    </linearGradient>
+    <linearGradient id="cyan-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff" />
+      <stop offset="100%" stop-color="#0088ff" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="rgba(0, 240, 255, 0.4)" stroke-width="6" />
+
+  <!-- Shield / Grid Nodes -->
+  <circle cx="256" cy="256" r="160" fill="none" stroke="rgba(0, 180, 255, 0.2)" stroke-width="4" stroke-dasharray="12 12" />
+  <circle cx="256" cy="256" r="120" fill="none" stroke="rgba(0, 240, 255, 0.3)" stroke-width="2" />
+
+  <!-- Power Bolt Core -->
+  <g filter="url(#glow)">
+    <polygon points="275,80 160,265 245,265 235,432 355,245 270,245 275,80" fill="url(#cyan-grad)" />
+    <!-- Core Spark -->
+    <polygon points="268,140 190,260 250,260 242,370 322,250 262,250 268,140" fill="#ffffff" opacity="0.9" />
+  </g>
+
+  <!-- Node dots -->
+  <circle cx="256" cy="96" r="10" fill="#00f0ff" />
+  <circle cx="96" cy="256" r="10" fill="#00f0ff" />
+  <circle cx="416" cy="256" r="10" fill="#00f0ff" />
+  <circle cx="256" cy="416" r="10" fill="#00f0ff" />
+</svg>

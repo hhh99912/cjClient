@@ -22,7 +22,7 @@ export class SSEMockServer {
   private timer: number | null = null // 定时器
   private interval: number = 1000 // 数据更新间隔（毫秒）
   private points: MockDataPoint[] = [] // 数据点列表
-  private callback: Function | null = null // 数据回调函数
+  private callback: ((type: string, data: any) => void) | null = null // 数据回调函数
 
   constructor() {
     // 初始化模拟数据 - 模拟一个水处理系统
@@ -91,7 +91,7 @@ export class SSEMockServer {
    * @param callback 数据回调函数
    * @param interval 更新间隔（毫秒），默认1000ms
    */
-  start(callback: Function, interval?: number): void {
+  start(callback: (type: string, data: any) => void, interval?: number): void {
     if (interval) {
       this.interval = interval
     }

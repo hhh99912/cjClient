@@ -154,9 +154,9 @@ const refreshData = () => {
 
 // 关闭窗口
 const closePopup = () => {
-  // Electron 环境
-  if (window.electronAPI) {
-    const { ipcRenderer } = require("electron")
+  const electronRequire = (window as any).require
+  if ((window as any).electronAPI && electronRequire) {
+    const { ipcRenderer } = electronRequire("electron")
     ipcRenderer.send("close-popup")
   } else {
     window.close()

@@ -1,6 +1,6 @@
 import { defineStore } from "pinia"
 import { ref, computed } from "vue"
-import type { ScadaScreen, ScadaWidget, WidgetType, WidgetState } from "@/types/scada"
+import type { ScadaScreen, ScadaWidget, WidgetState } from "@/types/scada"
 
 /**
  * SCADA 主 Store

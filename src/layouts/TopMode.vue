@@ -32,11 +32,14 @@ $transition-time: 0.35s;
 .app-wrapper {
   @extend %clearfix;
   width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .fixed-header {
-  position: fixed;
-  top: 0;
+  flex-shrink: 0;
   z-index: 1002;
   width: 100%;
   .logo {
@@ -57,19 +60,17 @@ $transition-time: 0.35s;
 }
 
 .main-container {
-  min-height: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .app-main {
-  transition: padding-left $transition-time;
-  padding-top: var(--v3-navigationbar-height);
-  height: 100vh;
-  overflow: auto;
-}
-
-.hasTagsView {
-  .app-main {
-    padding-top: var(--v3-header-height);
-  }
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 </style>

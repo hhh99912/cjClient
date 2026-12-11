@@ -40,14 +40,14 @@
     </div>
 
     <!-- 主选项卡 -->
-    <el-tabs v-model="activeMainTab" type="border-card">
+    <el-tabs v-model="activeMainTab" type="border-card" class="main-tabs">
       <el-tab-pane name="logicEditor">
         <template #label>
           <span>⚙️ 逻辑编辑</span>
         </template>
 
         <div class="logic-editor-container" v-if="selectedDeviceId">
-          <el-tabs v-model="activeLogicTab" type="card">
+          <el-tabs v-model="activeLogicTab" type="card" class="logic-sub-tabs">
             <!-- ==================== 变量面板 ==================== -->
             <el-tab-pane name="variables">
               <template #label>
@@ -75,8 +75,8 @@
                 :data="variables"
                 border
                 stripe
-                style="width: 100%"
-                max-height="65vh"
+                height="100%"
+                style="width: 100%; flex: 1; min-height: 0"
                 @selection-change="(val) => (selectedIds = val.map((i) => i.id))"
                 row-key="id"
               >
@@ -106,7 +106,7 @@
                 <el-table-column label="表达式/值" min-width="350">
                   <template #default="{ row }">
                     <div @click="openVariableEditor(row)" class="cell-display" :class="{ 'has-error': row._exprError }">
-                      <span v-if="row.expression" v-html="renderExpression(row.expression)"></span>
+                      <span v-if="row.expression" v-html="renderExpression(row.expression)" />
                       <span v-else class="placeholder">点击编辑表达式...</span>
                     </div>
                     <span v-if="row._exprError" class="field-error">{{ row._exprError }}</span>
@@ -167,8 +167,8 @@
                 :data="conditions"
                 border
                 stripe
-                style="width: 100%"
-                max-height="65vh"
+                height="100%"
+                style="width: 100%; flex: 1; min-height: 0"
                 @selection-change="(val) => (selectedIds = val.map((i) => i.id))"
                 row-key="id"
               >
@@ -185,7 +185,7 @@
                       class="cell-display"
                       :class="{ 'has-error': row._exprError }"
                     >
-                      <span v-if="row.content" v-html="renderExpression(row.content)"></span>
+                      <span v-if="row.content" v-html="renderExpression(row.content)" />
                       <span v-else class="placeholder">点击编辑...</span>
                     </div>
                     <span v-if="row._exprError" class="field-error">{{ row._exprError }}</span>
@@ -292,8 +292,8 @@
                 :data="instructions"
                 border
                 stripe
-                style="width: 100%"
-                max-height="65vh"
+                height="100%"
+                style="width: 100%; flex: 1; min-height: 0"
                 @selection-change="(val) => (selectedIds = val.map((i) => i.id))"
                 row-key="id"
               >
@@ -373,7 +373,7 @@
                       class="cell-display"
                       :class="{ 'has-error': row._exprError }"
                     >
-                      <span v-if="row.content" v-html="renderExpression(row.content)"></span>
+                      <span v-if="row.content" v-html="renderExpression(row.content)" />
                       <span v-else class="placeholder">{{
                         row.point_type === 5 ? "点击编辑日志..." : "点击编辑值..."
                       }}</span>
@@ -417,8 +417,8 @@
                 :data="configs"
                 border
                 stripe
-                style="width: 100%"
-                max-height="65vh"
+                height="100%"
+                style="width: 100%; flex: 1; min-height: 0"
                 @selection-change="(val) => (selectedIds = val.map((i) => i.id))"
                 row-key="id"
               >
@@ -436,7 +436,7 @@
                 <el-table-column label="触发条件" min-width="280">
                   <template #default="{ row }">
                     <div @click="openConfigConditionEditor(row)" class="cell-display cell-clickable">
-                      <span v-if="row.conditionLogic" v-html="renderConfigCondition(row.conditionLogic)"></span>
+                      <span v-if="row.conditionLogic" v-html="renderConfigCondition(row.conditionLogic)" />
                       <span v-else class="placeholder">点击编辑...</span>
                     </div>
                   </template>
@@ -555,7 +555,7 @@
             />
             <div class="expr-preview-panel">
               <div class="preview-title">📊 实时预览</div>
-              <div class="preview-content" v-html="renderExpression(exprDialog.content)"></div>
+              <div class="preview-content" v-html="renderExpression(exprDialog.content)" />
             </div>
           </div>
 
@@ -642,7 +642,7 @@
             class="cond-logic-preview"
             v-if="configCondDialog.logic"
             v-html="renderConfigCondition(configCondDialog.logic)"
-          ></div>
+          />
         </div>
 
         <div class="cond-ref-panel">
@@ -743,9 +743,13 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, nextTick, watch, onUnmounted } from "vue"
+import { ref, reactive, computed, onMounted, nextTick, onUnmounted } from "vue"
+
+defineOptions({
+  name: "logic"
+})
 import { ElMessage, ElMessageBox } from "element-plus"
-import { Download, Upload, Edit, CirclePlus, DArrowRight } from "@element-plus/icons-vue"
+import { Download, Upload, CirclePlus, DArrowRight } from "@element-plus/icons-vue"
 import { getAllDeviceFromDB, getForwardConfigApi, getAllPointsByTableIdApi } from "@/api/pskxDB"
 
 const availableFunctions = [
@@ -1012,7 +1016,7 @@ onMounted(() => {
         forwardDevices.value = res.data.filter((d) => d.招收方式 === 2)
       }
     })
-    .catch((e) => {
+    .catch(() => {
       ElMessage.error("获取装置列表失败")
     })
     .finally(() => {
@@ -1233,8 +1237,8 @@ const scrollToBottom = (tableRef) => {
 // ==================== 变量操作 ====================
 const addVariable = () => {
   if (variables.length > 0) {
-    let lastVar = variables[variables.length - 1]
-    let newVar = JSON.parse(JSON.stringify(lastVar))
+    const lastVar = variables[variables.length - 1]
+    const newVar = JSON.parse(JSON.stringify(lastVar))
     newVar.id = Date.now()
     variables.push(newVar)
   } else {
@@ -1273,8 +1277,8 @@ const openVariableEditor = (row) => {
 // ==================== 条件操作 ====================
 const addCondition = () => {
   if (conditions.length > 0) {
-    let lastCon = conditions[conditions.length - 1]
-    let newCon = JSON.parse(JSON.stringify(lastCon))
+    const lastCon = conditions[conditions.length - 1]
+    const newCon = JSON.parse(JSON.stringify(lastCon))
     newCon.id = Date.now()
     conditions.push(newCon)
   } else {
@@ -1302,8 +1306,8 @@ const removeCondition = (i) => conditions.splice(i, 1)
 // ==================== 指令操作 ====================
 const addInstruction = () => {
   if (instructions.length > 0) {
-    let lastIns = instructions[instructions.length - 1]
-    let newIns = JSON.parse(JSON.stringify(lastIns))
+    const lastIns = instructions[instructions.length - 1]
+    const newIns = JSON.parse(JSON.stringify(lastIns))
     newIns.id = Date.now()
     instructions.push(newIns)
   } else {
@@ -1343,8 +1347,8 @@ const removeInstruction = (i) => instructions.splice(i, 1)
 // ==================== 策略操作 ====================
 const addConfig = () => {
   if (configs.length > 0) {
-    let lastCfg = configs[configs.length - 1]
-    let newCfg = JSON.parse(JSON.stringify(lastCfg))
+    const lastCfg = configs[configs.length - 1]
+    const newCfg = JSON.parse(JSON.stringify(lastCfg))
     newCfg.id = Date.now()
     configs.push(newCfg)
   } else {
@@ -1399,7 +1403,7 @@ const saveExpression = () => {
     return
   }
   if (exprDialog.targetRow) {
-    if (exprDialog.targetRow.hasOwnProperty("expression")) {
+    if (Object.prototype.hasOwnProperty.call(exprDialog.targetRow, "expression")) {
       exprDialog.targetRow.expression = exprDialog.content
       validateVariableExpression(exprDialog.targetRow)
     } else exprDialog.targetRow.content = exprDialog.content
@@ -1522,8 +1526,10 @@ const importJSON = (file) => {
 .rule-configurator-v3 {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 12px;
+  height: 100%;
+  overflow: hidden;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: 12px;
   font-size: 13px;
 }
@@ -1531,12 +1537,63 @@ const importJSON = (file) => {
 .config-header {
   display: flex;
   flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid rgba(0, 0, 0, 0.06);
   gap: 10px;
+}
+
+.main-tabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-tabs :deep(> .el-tabs__content) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+
+.main-tabs :deep(> .el-tabs__content > .el-tab-pane) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.logic-editor-container {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.logic-sub-tabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.logic-sub-tabs :deep(> .el-tabs__content) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.logic-sub-tabs :deep(> .el-tabs__content > .el-tab-pane) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .header-left {
@@ -1564,9 +1621,10 @@ const importJSON = (file) => {
 
 .panel-toolbar {
   display: flex;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   gap: 8px;
 }
 

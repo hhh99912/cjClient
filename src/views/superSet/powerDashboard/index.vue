@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <DesignerView v-if="showDesigner" :dataPoints="datas" @exit="showDesigner = false" />
   <div v-else class="ds-screen">
     <header class="ds-header">

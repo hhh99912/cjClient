@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="device-list-page">
     <!-- 搜索栏 -->
     <el-card shadow="never" class="search-wrapper">
       <el-form :inline="true" :model="searchData">
@@ -24,7 +24,7 @@
     </el-card>
 
     <!-- 主表格 -->
-    <el-card shadow="never">
+    <el-card shadow="never" class="table-card">
       <div class="toolbar-wrapper">
         <div>
           <span class="title-info">实时数据库装置状态</span>
@@ -37,7 +37,7 @@
       </div>
 
       <div class="table-wrapper">
-        <el-table :data="paginatedTableData" border height="65vh" v-loading="loading" element-loading-text="加载中...">
+        <el-table :data="paginatedTableData" border height="100%" v-loading="loading" element-loading-text="加载中...">
           <el-table-column type="index" label="序号" width="60" align="center" fixed="left" :index="indexMethod" />
           <el-table-column prop="RtuNo" label="装置号" width="80" align="center" />
           <el-table-column prop="RtuCode" label="装置名称" min-width="250" show-overflow-tooltip />
@@ -186,17 +186,39 @@ defineExpose({ getTableData })
 </script>
 
 <style lang="scss" scoped>
+.device-list-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
 .search-wrapper {
-  margin-bottom: 20px;
+  flex-shrink: 0;
+  margin-bottom: 0;
   :deep(.el-card__body) {
-    padding-bottom: 2px;
+    padding: 12px 14px 0;
+  }
+}
+.table-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  :deep(.el-card__body) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
   }
 }
 .toolbar-wrapper {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 .title-info {
   font-size: 16px;
@@ -204,14 +226,17 @@ defineExpose({ getTableData })
   color: #409eff;
 }
 .table-wrapper {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  overflow-x: auto;
+  overflow: hidden;
   :deep(.el-table) {
     width: 100%;
   }
 }
 .pager-wrapper {
-  margin-top: 15px;
+  flex-shrink: 0;
+  margin-top: 10px;
   display: flex;
   justify-content: flex-end;
 }

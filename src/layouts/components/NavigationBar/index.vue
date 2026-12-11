@@ -18,7 +18,8 @@ import SearchMenu from "@/components/SearchMenu/index.vue"
 import { useDevice } from "@/hooks/useDevice"
 import { useLayoutMode } from "@/hooks/useLayoutMode"
 import { pingKNC, restartKNS } from "@/api/systemAPI"
-import { getServerIp } from "@/api/config"
+import { getServerIp, isTestMode } from "@/api/config"
+import { resetPvMockStore } from "@/mock/pvMockStore"
 
 const { isMobile } = useDevice()
 const { isTop } = useLayoutMode()
@@ -31,10 +32,11 @@ const { showNotify, showThemeSwitch, showScreenfull, showSearchMenu } = storeToR
 // 运行状态
 const isConnected = ref(false)
 let pingTimer: number | null = null
+const testMode = computed(() => isTestMode())
 
-// 获取当前服务器IP
+// 获取当前服务器IP或测试模式标识
 const currentServerIp = computed(() => {
-  return getServerIp()
+  return testMode.value ? "本地光伏仿真" : getServerIp()
 })
 
 /** 切换侧边栏 */
@@ -71,10 +73,29 @@ const handleRestart = () => {
         } else {
           ElMessage.error(res.msg || "KNS 服务重启失败")
         }
-      } catch (error) {
+      } catch {
         loading.close()
         ElMessage.warning("软件重启中")
       }
+    })
+    .catch(() => {
+      // 用户取消操作
+    })
+}
+
+/** 重置测试模式仿真数据 */
+const handleResetMockData = () => {
+  ElMessageBox.confirm("确定将测试模式的本地光伏仿真配置和实时测点恢复为初始默认数据吗？", "重置测试数据", {
+    confirmButtonText: "确定重置",
+    cancelButtonText: "取消",
+    type: "warning"
+  })
+    .then(() => {
+      resetPvMockStore()
+      ElMessage.success("测试数据已重置，正在刷新页面...")
+      setTimeout(() => {
+        window.location.reload()
+      }, 400)
     })
     .catch(() => {
       // 用户取消操作
@@ -86,7 +107,7 @@ const checkHeartbeat = async () => {
   try {
     const res = await pingKNC()
     isConnected.value = res.code === 0
-  } catch (error) {
+  } catch {
     isConnected.value = false
   }
 }
@@ -119,10 +140,14 @@ onUnmounted(() => {
     <div class="right-menu">
       <!-- 运行状态指示器 -->
       <div class="right-menu-item status-indicator">
-        <el-tooltip :content="isConnected ? '系统运行正常' : '系统连接异常'" placement="bottom">
+        <el-tooltip
+          :content="testMode ? '测试模式：本地光伏仿真数据(不访问后端)' : isConnected ? '系统运行正常' : '系统连接异常'"
+          placement="bottom"
+        >
           <div class="status-wrapper">
-            <span class="status-dot" :class="{ connected: isConnected, disconnected: !isConnected }"></span>
+            <span class="status-dot" :class="{ connected: isConnected, disconnected: !isConnected }" />
             <span class="status-text">{{ isConnected ? "正常" : "异常" }}</span>
+            <el-tag v-if="testMode" size="small" type="success" effect="dark">测试模式</el-tag>
             <span class="status-ip">{{ currentServerIp }}</span>
           </div>
         </el-tooltip>
@@ -140,6 +165,9 @@ onUnmounted(() => {
         </div>
         <template #dropdown>
           <el-dropdown-menu>
+            <el-dropdown-item v-if="testMode" @click="handleResetMockData">
+              <span style="display: block">重置测试数据</span>
+            </el-dropdown-item>
             <el-dropdown-item @click="handleRestart">
               <span style="display: block">重启软件</span>
             </el-dropdown-item>

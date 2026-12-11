@@ -503,7 +503,7 @@ const parseChannelAddress = (channel: any) => {
   const isServer = /:s$/i.test(addr)
   channel.连接模式 = isServer ? "服务端" : "客户端"
 
-  let cleanAddr = addr.replace(/:s$/i, "")
+  const cleanAddr = addr.replace(/:s$/i, "")
   const lastColon = cleanAddr.lastIndexOf(":")
   if (lastColon !== -1) {
     channel.IP地址 = cleanAddr.substring(0, lastColon)
@@ -841,7 +841,7 @@ const cancelChannelEdit = () => {
 const showCreateChannelDialog = () => {
   channelDialogTitle.value = "新增通道"
   if (channels.value.length > 0) {
-    let lastLen = channels.value.length - 1
+    const lastLen = channels.value.length - 1
     currentChannel.value = {
       通道号: channels.value[lastLen].通道号 + 1,
       通道名称: "",

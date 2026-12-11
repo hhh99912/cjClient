@@ -1,0 +1,37 @@
+{
+  appId: "com.cjclient.scada",
+  productName: "CJClient",
+  electronVersion: "14.2.9",
+  directories: {
+    output: "release"
+  },
+  files: [
+    "dist/**/*",
+    "dist-electron/**/*",
+    "static/**/*",
+    "package.json"
+  ],
+  extraResources: [
+    {
+      from: "static/icons/logo.png",
+      to: "CJClient.png"
+    }
+  ],
+  asar: true,
+  linux: {
+    target: ["dir"],
+    executableName: "CJClient",
+    category: "Utility",
+    icon: "static/icons/logo_256x256.png"
+  },
+  win: {
+    target: [
+      {
+        target: "nsis",
+        arch: ["x64"]
+      }
+    ],
+    executableName: "CJClient",
+    icon: "static/icons/logo_256x256.ico"
+  }
+}

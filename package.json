@@ -16,26 +16,31 @@
     "node": ">=20.0.0"
   },
   "env": {
-    "host": "127.0.0.1",
-    "port": 13333
+    "host": "0.0.0.0",
+    "port": 3000
   },
   "scripts": {
     "set-utf-8": "node -e \" process.platform === 'win32' && require('child_process').exec('chcp 65001'); \"",
-    "dev": "pnpm set-utf-8 && vite",
-    "build": "vite build && electron-builder",
-    "build:dir": "vite build && electron-builder --dir",
-    "build:linux": "vite build && electron-builder --linux",
-    "build:macos": "vite build && electron-builder --macos",
-    "build:win-x64": "vite build && electron-builder --win --x64",
-    "build:win-x32": "vite build && electron-builder --win --ia32",
+    "dev": "vite --port 3000 --host 0.0.0.0",
+    "build": "vite build",
+    "build:main": "node script/build-electron.mjs",
+    "build:electron": "vite build && node script/build-electron.mjs",
+    "build:dir": "npm run build:electron && electron-builder --dir",
+    "build:linux": "npm run build:electron && electron-builder --linux",
+    "build:macos": "npm run build:electron && electron-builder --macos",
+    "build:win": "npm run build:electron && electron-builder --win --x64",
+    "build:win-x64": "npm run build:electron && electron-builder --win --x64",
+    "build:win-portable": "npm run build:electron && electron-builder --win portable --x64",
+    "build:win-dir": "npm run build:electron && electron-builder --win --x64 --dir",
+    "build:win-x32": "npm run build:electron && electron-builder --win --ia32",
     "lint:eslint": "eslint --cache --max-warnings 0 \"{script,src,types}/**/*.{vue,js,jsx,ts,tsx}\" --fix",
     "lint:prettier": "prettier --write \"{script,src,types}/**/*.{vue,js,jsx,ts,tsx,json,css,less,scss,html,md}\"",
-    "lint": "pnpm lint:eslint && pnpm lint:prettier",
+    "lint": "npm run lint:eslint && npm run lint:prettier",
     "prepare": "husky"
   },
   "build": {
-    "productName": "v3-electron-vite",
-    "appId": "com.app.v3-electron-vite",
+    "productName": "KND-PSKX",
+    "appId": "com.knd.pskx.client",
     "directories": {
       "output": "release/v${version}-${platform}"
     },
@@ -49,26 +54,46 @@
         "to": "${productName}.png"
       }
     ],
-    "publish": [
-      {
-        "provider": "generic",
-        "url": ""
-      }
-    ],
+    "publish": null,
     "asar": true,
     "nsis": {
       "oneClick": false,
-      "perMachine": true,
-      "shortcutName": "${productName}",
-      "uninstallDisplayName": "${productName}",
+      "perMachine": false,
+      "allowElevation": true,
+      "shortcutName": "KND-PSKX",
+      "uninstallDisplayName": "KND-PSKX",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "static/icons/logo_256x256.ico",
+      "uninstallerIcon": "static/icons/logo_256x256.ico",
+      "installerHeaderIcon": "static/icons/logo_256x256.ico",
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": true,
-      "allowToChangeInstallationDirectory": true
+      "deleteAppDataOnUninstall": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-v${version}-win-${arch}-Setup.${ext}"
+    },
+    "portable": {
+      "requestExecutionLevel": "user",
+      "artifactName": "${productName}-v${version}-win-${arch}-Portable.${ext}"
     },
     "win": {
       "icon": "static/icons/logo_256x256.ico",
-      "artifactName": "${productName} v${version} ${arch}.${ext}",
-      "requestedExecutionLevel": "requireAdministrator",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-v${version}-win-${arch}.${ext}",
+      "requestedExecutionLevel": "asInvoker",
       "signtoolOptions": {
         "sign": null
       }
@@ -102,7 +127,7 @@
       "icon": "static/icons/logo_256x256.png",
       "artifactName": "${productName} v${version} ${platform} ${arch}.${ext}",
       "desktop": {
-        "Icon": "/opt/v3-electron-vite/resources/v3-electron-vite.png"
+        "Icon": "/opt/KND-PSKX/resources/KND-PSKX.png"
       }
     }
   },

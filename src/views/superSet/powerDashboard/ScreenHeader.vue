@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <header class="ds-header">
     <div class="hd-left">
       <div class="hd-logo">

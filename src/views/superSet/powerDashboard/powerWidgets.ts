@@ -1,4 +1,4 @@
-﻿import { Group, Rect, Line, Ellipse, Text, Path } from "leafer-ui";
+import { Group, Rect, Line, Ellipse, Text, Path } from "leafer-ui";
 
 export interface PlacedWidget {
   id: string; type: string; x: number; y: number;

@@ -14,8 +14,6 @@ import "uno.css"
 import "normalize.css"
 import "element-plus/dist/index.css"
 import "element-plus/theme-chalk/dark/css-vars.css"
-import "vxe-table/lib/style.css"
-import "vxe-table-plugin-element/dist/style.css"
 import "@/styles/index.scss"
 
 // ===== 控制日志输出 =====
@@ -42,9 +40,7 @@ loadSvg(app)
 /** 加载自定义指令 */
 loadDirectives(app)
 
-app.use(pinia).use(router)
-
-router.isReady().then(() => app.mount("#app"))
+app.use(pinia).use(router).mount("#app")
 
 //#region 冻结自定义属性
 try {

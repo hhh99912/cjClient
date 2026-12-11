@@ -64,12 +64,16 @@ export default class WinPopup {
 
     // ===== 加载 Vue 应用 =====
     const mainUrl = AppConfig.getWinUrl()
-    const baseUrl = mainUrl.endsWith("/") ? mainUrl.slice(0, -1) : mainUrl
-    const fullUrl = `${baseUrl}#${route}`
-
-    popup.loadURL(fullUrl).catch((error) => {
-      console.error("[弹框] loadURL 失败:", error)
-    })
+    if (AppConfig.IS_DEV_MODE) {
+      const baseUrl = mainUrl.endsWith("/") ? mainUrl.slice(0, -1) : mainUrl
+      popup.loadURL(`${baseUrl}#${route}`).catch((error) => {
+        console.error("[弹框] loadURL 失败:", error)
+      })
+    } else {
+      popup.loadFile(mainUrl, { hash: route }).catch((error) => {
+        console.error("[弹框] loadFile 失败:", error)
+      })
+    }
 
     // ===== 监听窗口事件 =====
     popup.webContents.on("did-start-loading", () => {
@@ -88,7 +92,7 @@ export default class WinPopup {
       })
     })
 
-    popup.webContents.on("console-message", (event, level, message, line, sourceId) => {
+    popup.webContents.on("console-message", (_event, _level, message, _line, _sourceId) => {
       console.log("[弹框控制台]", message)
     })
 

@@ -1,11 +1,7 @@
 <script lang="ts" setup>
-import { onMounted } from "vue"
-import { ElNotification } from "element-plus"
 import { useGreyAndColorWeakness } from "@/hooks/useGreyAndColorWeakness"
 import zhCn from "element-plus/es/locale/lang/zh-cn" // Element Plus 中文包
-import IpcDict from "@/constants/ipc-dict"
 import { useTheme } from "@/hooks/useTheme"
-import { APP_TITLE } from "@/hooks/useTitle"
 
 const { initTheme } = useTheme()
 const { initGreyAndColorWeakness } = useGreyAndColorWeakness()

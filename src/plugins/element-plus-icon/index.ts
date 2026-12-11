@@ -1,9 +1,63 @@
 import { type App } from "vue"
-import * as ElementPlusIconsVue from "@element-plus/icons-vue"
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bell,
+  CircleCheck,
+  CircleClose,
+  CircleCloseFilled,
+  CirclePlus,
+  Close,
+  Connection,
+  DArrowRight,
+  DataAnalysis,
+  Document,
+  Download,
+  Expand,
+  Fold,
+  Loading,
+  MagicStick,
+  Plus,
+  Refresh,
+  Search,
+  Setting,
+  SuccessFilled,
+  Upload,
+  UploadFilled,
+  Warning
+} from "@element-plus/icons-vue"
+
+const usedIcons = {
+  ArrowLeft,
+  ArrowRight,
+  Bell,
+  CircleCheck,
+  CircleClose,
+  CircleCloseFilled,
+  CirclePlus,
+  Close,
+  Connection,
+  DArrowRight,
+  DataAnalysis,
+  Document,
+  Download,
+  Expand,
+  Fold,
+  Loading,
+  MagicStick,
+  Plus,
+  Refresh,
+  Search,
+  Setting,
+  SuccessFilled,
+  Upload,
+  UploadFilled,
+  Warning
+}
 
 export function loadElementPlusIcon(app: App) {
-  /** 注册所有 Element Plus Icon */
-  for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  /** 按需注册模板中实际使用的全局 Element Plus Icon，大幅减少首屏包体积 */
+  for (const [key, component] of Object.entries(usedIcons)) {
     app.component(key, component)
   }
 }

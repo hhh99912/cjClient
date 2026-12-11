@@ -5,10 +5,7 @@ import vueJsx from "@vitejs/plugin-vue-jsx"
 import { createSvgIconsPlugin } from "vite-plugin-svg-icons"
 import svgLoader from "vite-svg-loader"
 import UnoCSS from "unocss/vite"
-import electron from "vite-electron-plugin"
-import { loadViteEnv } from "vite-electron-plugin/plugin"
 import { rmSync } from "fs"
-import pkg from "./package.json"
 
 /** 清空 dist */
 rmSync("dist", { recursive: true, force: true })
@@ -17,6 +14,7 @@ rmSync("dist", { recursive: true, force: true })
 export default ({ mode }: ConfigEnv): UserConfigExport => {
   // const viteEnv = loadEnv(mode, process.cwd()) as ImportMetaEnv
   return {
+    base: "./",
     resolve: {
       alias: {
         /** @ 符号指向 src 目录 */
@@ -27,13 +25,53 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
       /** 是否自动打开浏览器 */
       open: false,
       /** 设置 host: true 才可以使用 Network 的形式，以 IP 访问项目 */
-      host: pkg.env.host,
+      host: "0.0.0.0",
       /** 端口号 */
-      port: pkg.env.port,
-      /** 预热常用文件，提高初始页面加载速度 */
+      port: 3000,
+      /** 预热常用文件，提高初始页面和路由加载速度 */
       warmup: {
-        clientFiles: ["./src/layouts/**/*.vue"]
+        clientFiles: [
+          "./src/layouts/**/*.vue",
+          "./src/views/dashboard/**/*.vue",
+          "./src/views/sqlEditor/*/index.vue",
+          "./src/views/rdbMonitor/*/index.vue",
+          "./src/views/rdbMonitor/device/*.vue",
+          "./src/views/superSet/logic/index.vue",
+          "./src/views/superSet/logicGraph/*.vue"
+        ]
       }
+    },
+    optimizeDeps: {
+      include: [
+        "vue",
+        "vue-router",
+        "pinia",
+        "axios",
+        "dayjs",
+        "echarts",
+        "element-plus",
+        "@element-plus/icons-vue",
+        "lodash-es",
+        "mitt",
+        "nprogress",
+        "path-browserify",
+        "path-to-regexp",
+        "screenfull",
+        "vxe-table",
+        "vxe-table-plugin-element",
+        "xe-utils",
+        "xlsx",
+        "vue-virtual-scroller",
+        "leafer-ui",
+        "@leafer-in/animate",
+        "@leafer-in/arrow",
+        "@leafer-in/editor",
+        "@leafer-in/export",
+        "@leafer-in/resize",
+        "@leafer-in/state",
+        "@leafer-in/text-editor",
+        "@leafer-in/viewport"
+      ]
     },
     build: {
       /** 单个 chunk 文件的大小超过 2048KB 时发出警告 */
@@ -49,8 +87,7 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
            */
           manualChunks: {
             vue: ["vue", "vue-router", "pinia"],
-            element: ["element-plus", "@element-plus/icons-vue"],
-            vxe: ["vxe-table", "vxe-table-plugin-element", "xe-utils"]
+            element: ["element-plus", "@element-plus/icons-vue"]
           }
         }
       }
@@ -82,29 +119,7 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
         inject: "body-first"
       }),
       /** UnoCSS */
-      UnoCSS(),
-      electron({
-        outDir: "dist",
-        include: ["script"],
-        transformOptions: { sourcemap: false },
-        plugins: [
-          {
-            name: "remove-comments",
-            transform: ({ code }) => {
-              let content = code
-              // 匹配 块级注释、行级注释、Region注释
-              // \s 是匹配所有空白符, 包括换行; \S 非空白符, 不包括换行
-              const pattern1 = /\/\*[\s\S]*?\*\/|(\s)+\/\/[\s\S]*?[\n]+/g
-              content = content.replaceAll(pattern1, "\n")
-              // 匹配 所有空行
-              const pattern2 = /^\s*[\r\n]/gm
-              content = content.replaceAll(pattern2, "")
-              return content
-            }
-          },
-          loadViteEnv()
-        ]
-      })
+      UnoCSS()
     ],
     css: {
       postcss: {

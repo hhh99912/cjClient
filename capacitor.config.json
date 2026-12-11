@@ -1,0 +1,15 @@
+{
+  "appId": "com.power.scada.client",
+  "appName": "智能电力数据采集与监控系统",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

@@ -14,10 +14,10 @@ export class DataManager {
   private dataMap: Map<string, DataPoint> = new Map()
 
   // 订阅者：Map<数据点ID, Set<回调函数>>
-  private subscribers: Map<string, Set<Function>> = new Map()
+  private subscribers: Map<string, Set<(...args: any[]) => void>> = new Map()
 
   // 全局订阅者（监听所有数据变化）
-  private globalSubscribers: Set<Function> = new Set()
+  private globalSubscribers: Set<(...args: any[]) => void> = new Set()
 
   /**
    * 更新数据点
@@ -83,7 +83,7 @@ export class DataManager {
    * @param callback 回调函数
    * @returns 取消订阅的函数
    */
-  subscribe(dataId: string, callback: Function): () => void {
+  subscribe(dataId: string, callback: (data: DataPoint) => void): () => void {
     if (!this.subscribers.has(dataId)) {
       this.subscribers.set(dataId, new Set())
     }
@@ -107,7 +107,7 @@ export class DataManager {
   /**
    * 订阅所有数据变化
    */
-  subscribeAll(callback: Function): () => void {
+  subscribeAll(callback: (dataId: string, data: DataPoint) => void): () => void {
     this.globalSubscribers.add(callback)
 
     return () => {

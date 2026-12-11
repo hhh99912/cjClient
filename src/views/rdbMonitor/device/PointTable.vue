@@ -222,7 +222,7 @@
       </div>
 
       <div v-loading="chartLoading" class="chart-container">
-        <div ref="chartRef" class="chart-wrapper"></div>
+        <div ref="chartRef" class="chart-wrapper" />
         <div v-if="!chartData.length && !chartLoading" class="chart-empty">暂无数据，请选择时间范围查询</div>
       </div>
 

@@ -4,7 +4,8 @@ import { ElMessage } from "element-plus"
 import { get, merge } from "lodash-es"
 import { getToken } from "./cache/session-storage"
 
-import { getBaseApiUrl } from "@/api/config"
+import { getBaseApiUrl, isTestMode } from "@/api/config"
+import { handleMockRequest } from "@/mock/pvMockService"
 
 /** 退出登录并强制刷新页面（会重定向到登录页） */
 function logout() {
@@ -102,6 +103,9 @@ function createService() {
 /** 创建请求方法 */
 function createRequest(service: AxiosInstance) {
   return function <T>(config: AxiosRequestConfig): Promise<T> {
+    if (isTestMode()) {
+      return handleMockRequest<T>(config)
+    }
     const token = getToken()
     const defaultConfig = {
       headers: {

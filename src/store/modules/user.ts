@@ -5,7 +5,6 @@ import { useTagsViewStore } from "./tags-view"
 import { useSettingsStore } from "./settings"
 import { getToken, removeToken, setToken } from "@/utils/cache/session-storage"
 import { resetRouter } from "@/router"
-import { loginApi, getUserInfoApi } from "@/api/login"
 import { type LoginRequestData } from "@/api/login/types/login"
 import routeSettings from "@/config/route"
 
@@ -18,7 +17,7 @@ export const useUserStore = defineStore("user", () => {
   const settingsStore = useSettingsStore()
 
   /** 登录 */
-  const login = async ({ username, password, code }: LoginRequestData) => {
+  const login = async ({ username, password }: LoginRequestData) => {
     console.log("login--", username, password)
     // const { data } = await loginApi({ username, password, code })
     const data = {

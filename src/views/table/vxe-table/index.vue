@@ -1,7 +1,12 @@
 <script lang="tsx" setup>
-import { nextTick, reactive, ref, watch } from "vue"
+import { getCurrentInstance, nextTick, reactive, ref, watch } from "vue"
 import { ElTag } from "element-plus"
 import { VxeUI } from "vxe-table"
+import "vxe-table/lib/style.css"
+import "vxe-table-plugin-element/dist/style.css"
+import "@/styles/vxe-table.css"
+import "@/styles/vxe-table.scss"
+import { loadVxeTable } from "@/plugins/vxe-table"
 import type {
   VxeGridInstance,
   VxeGridProps,
@@ -11,6 +16,13 @@ import type {
   VxeFormProps
 } from "vxe-table"
 import { deleteTableDataApi, getTableDataApi } from "@/api/table"
+
+let vxeRegistered = false
+const currentApp = getCurrentInstance()?.appContext.app
+if (currentApp && !vxeRegistered) {
+  vxeRegistered = true
+  loadVxeTable(currentApp)
+}
 
 defineOptions({
   // 命名当前组件

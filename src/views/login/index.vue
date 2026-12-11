@@ -1,17 +1,18 @@
 <script lang="ts" setup>
-import { reactive, ref, computed, onMounted } from "vue"
+import { reactive, ref, onMounted } from "vue"
 import { useRouter } from "vue-router"
 import { useUserStore } from "@/store/modules/user"
 import { type FormInstance, type FormRules } from "element-plus"
 import ThemeSwitch from "@/components/ThemeSwitch/index.vue"
 import { useFocus } from "./hooks/useFocus"
-import { setServerIp, getServerIp } from "@/api/config"
+import { setServerIp, getServerIp, setAppMode, type AppMode } from "@/api/config"
 
 const router = useRouter()
-const { isFocus, handleBlur, handleFocus } = useFocus()
+const { handleBlur, handleFocus } = useFocus()
 
 const loginFormRef = ref<FormInstance | null>(null)
 const loading = ref(false)
+const loginMode = ref<AppMode>("production")
 
 /** Login form data */
 const loginFormData = reactive({
@@ -78,16 +79,8 @@ const segClass = (index: number): string => {
   return ""
 }
 
-/** Get CSS class for IP segment hint text based on validation state */
-const segHintClass = (index: number): string => {
-  const s = segValid[index]
-  if (s === true) return "valid"
-  if (s === false) return "invalid"
-  return ""
-}
-
 /** IP input handler: strip non-digits, clamp 0-255, auto-advance */
-const handleIpInput = (index: number, event: any) => {
+const handleIpInput = (index: number, _event: any) => {
   const key = `ip${index}` as keyof typeof loginFormData
   let val = (loginFormData[key] as string).replace(/\D/g, "")
   const num = parseInt(val, 10)
@@ -128,28 +121,33 @@ const handleIpPaste = (event: any) => {
   }
 }
 
-/** Computed IP status */
-const allSegsFilled = computed(() => [1, 2, 3, 4].every((i) => (loginFormData as any)[`ip${i}`].length > 0))
-const allSegsValid = computed(() => [1, 2, 3, 4].every((i) => segValid[i] === true))
-const anySegInvalid = computed(() => [1, 2, 3, 4].some((i) => segValid[i] === false))
-const ipStatusText = computed(() => {
-  if (!allSegsFilled.value) return "INCOMPLETE"
-  if (anySegInvalid.value) return "INVALID"
-  if (allSegsValid.value) return "CONNECTED"
-  return "PENDING"
-})
-const ipStatusBadgeClass = computed(() => {
-  if (anySegInvalid.value) return "badge-invalid"
-  if (allSegsValid.value && allSegsFilled.value) return "badge-valid"
-  return ""
-})
+/** Switch running mode */
+const handleModeChange = (mode: AppMode) => {
+  loginMode.value = mode
+  if (mode === "test") {
+    const segs = [loginFormData.ip1, loginFormData.ip2, loginFormData.ip3, loginFormData.ip4]
+    if (segs.some((s) => !ipSegmentPattern.test(s))) {
+      loginFormData.ip1 = "127"
+      loginFormData.ip2 = "0"
+      loginFormData.ip3 = "0"
+      loginFormData.ip4 = "1"
+      for (let i = 1; i <= 4; i++) validateSegment(i)
+    }
+  }
+}
 
 /** Login */
 const handleLogin = () => {
-  loginFormRef.value?.validate((valid: boolean, fields) => {
+  if (loginMode.value === "test") {
+    handleModeChange("test")
+  }
+  loginFormRef.value?.validate((valid: boolean) => {
     if (valid) {
-      const fullIp = `${loginFormData.ip1}.${loginFormData.ip2}.${loginFormData.ip3}.${loginFormData.ip4}`
-      setServerIp(fullIp)
+      setAppMode(loginMode.value)
+      if (loginMode.value === "production") {
+        const fullIp = `${loginFormData.ip1}.${loginFormData.ip2}.${loginFormData.ip3}.${loginFormData.ip4}`
+        setServerIp(fullIp)
+      }
       loading.value = true
       useUserStore()
         .login({ username: loginFormData.username, password: loginFormData.password })
@@ -184,10 +182,10 @@ onMounted(() => {
   <div class="login-container">
     <!-- Background layers -->
     <div class="login-bg">
-      <div class="bg-gradient"></div>
-      <div class="bg-glow"></div>
-      <div class="grid-overlay"></div>
-      <div class="grid-nodes"></div>
+      <div class="bg-gradient" />
+      <div class="bg-glow" />
+      <div class="grid-overlay" />
+      <div class="grid-nodes" />
       <div class="towers-bg">
         <svg class="tower" viewBox="0 0 120 280" fill="none" stroke="#0088ff" stroke-width="1.2" opacity="0.6">
           <path d="M60 0 L45 40 L75 40 Z" />
@@ -240,40 +238,40 @@ onMounted(() => {
           <path d="M90 80 L90 280" stroke-width="0.6" opacity="0.4" />
         </svg>
       </div>
-      <div class="power-lines"><i></i><i></i><i></i></div>
+      <div class="power-lines"><i /><i /><i /></div>
       <div class="circuit-layer">
-        <span class="c-node"></span><span class="c-node"></span><span class="c-node"></span
-        ><span class="c-node"></span> <span class="c-node"></span><span class="c-node"></span
-        ><span class="c-node"></span><span class="c-node"></span>
-        <span class="c-trace h" style="top: 18%; left: 12%; width: 28%"></span>
-        <span class="c-trace v" style="top: 18%; left: 12%; height: 7%"></span>
-        <span class="c-trace h" style="top: 60%; left: 8%; width: 47%"></span>
-        <span class="c-trace v" style="top: 55%; left: 85%; height: 45%"></span>
-        <span class="c-trace v" style="top: 15%; left: 78%; height: 30%"></span>
-        <span class="c-trace h" style="top: 45%; left: 55%; width: 30%"></span>
+        <span class="c-node" /><span class="c-node" /><span class="c-node" /><span class="c-node" />
+        <span class="c-node" /><span class="c-node" /><span class="c-node" /><span class="c-node" />
+        <span class="c-trace h" style="top: 18%; left: 12%; width: 28%" />
+        <span class="c-trace v" style="top: 18%; left: 12%; height: 7%" />
+        <span class="c-trace h" style="top: 60%; left: 8%; width: 47%" />
+        <span class="c-trace v" style="top: 55%; left: 85%; height: 45%" />
+        <span class="c-trace v" style="top: 15%; left: 78%; height: 30%" />
+        <span class="c-trace h" style="top: 45%; left: 55%; width: 30%" />
       </div>
       <div class="particles">
-        <span class="p"></span><span class="p"></span><span class="p"></span><span class="p"></span>
-        <span class="p"></span><span class="p"></span><span class="p"></span><span class="p"></span>
+        <span class="p" /><span class="p" /><span class="p" /><span class="p" /> <span class="p" /><span
+          class="p"
+        /><span class="p" /><span class="p" />
       </div>
     </div>
 
     <ThemeSwitch class="theme-switch" />
 
     <div class="login-card-outer">
-      <div class="card-ring"></div>
+      <div class="card-ring" />
       <div class="login-card">
-        <div class="corner tl"></div>
-        <div class="corner tr"></div>
-        <div class="corner bl"></div>
-        <div class="corner br"></div>
+        <div class="corner tl" />
+        <div class="corner tr" />
+        <div class="corner bl" />
+        <div class="corner br" />
 
         <div class="branding">
           <!-- <div class="brand-company">— KND —</div> -->
           <div class="brand-main">
             <span class="brand-knd">KND</span>
             <!-- <span class="brand-bolt">⚡</span> -->
-            <span class="brand-bolt"> </span>
+            <span class="brand-bolt" />
             <span class="brand-pskx">PSKX</span>
           </div>
           <!-- <div class="brand-divider"></div>
@@ -288,8 +286,38 @@ onMounted(() => {
             @keyup.enter="handleLogin"
             label-position="top"
           >
+            <!-- 运行模式选择 (默认生产模式) -->
+            <div class="mode-section">
+              <div class="mode-header">
+                <span class="mode-label">运行模式</span>
+                <span class="mode-hint" :class="{ 'is-test': loginMode === 'test' }">
+                  {{ loginMode === "test" ? "本地光伏仿真数据 · 免后端" : "直连采集服务端接口" }}
+                </span>
+              </div>
+              <div class="mode-switch">
+                <button
+                  type="button"
+                  class="mode-btn"
+                  :class="{ active: loginMode === 'production' }"
+                  @click="handleModeChange('production')"
+                >
+                  <span class="mode-dot" />
+                  生产模式
+                </button>
+                <button
+                  type="button"
+                  class="mode-btn"
+                  :class="{ active: loginMode === 'test', 'test-btn': true }"
+                  @click="handleModeChange('test')"
+                >
+                  <span class="mode-dot" />
+                  测试模式 (光伏仿真)
+                </button>
+              </div>
+            </div>
+
             <!-- IP Section (Redesigned) -->
-            <div class="ip-section">
+            <div class="ip-section" :class="{ 'is-virtual': loginMode === 'test' }">
               <div class="ip-section-header">
                 <span class="ip-section-label">
                   <svg
@@ -307,9 +335,9 @@ onMounted(() => {
                     <path d="M8 14h3" />
                     <path d="M13 14h3" />
                   </svg>
-                  SERVER IP
+                  {{ loginMode === "test" ? "VIRTUAL NODE (LOCAL MOCK)" : "SERVER IP" }}
                 </span>
-                <!-- <span class="ip-badge" :class="ipStatusBadgeClass">{{ ipStatusText }}</span> -->
+                <span v-if="loginMode === 'test'" class="ip-badge badge-valid">OFFLINE PV SIM</span>
               </div>
               <el-form-item prop="ip1" class="ip-form-item">
                 <div class="ip-group" @paste="handleIpPaste">
@@ -320,6 +348,7 @@ onMounted(() => {
                       maxlength="3"
                       class="ip-seg"
                       id="ip1"
+                      :disabled="loginMode === 'test'"
                       :class="segClass(1)"
                       @input="handleIpInput(1, $event)"
                       @blur="validateSegment(1)"
@@ -334,6 +363,7 @@ onMounted(() => {
                       maxlength="3"
                       class="ip-seg"
                       id="ip2"
+                      :disabled="loginMode === 'test'"
                       :class="segClass(2)"
                       @input="handleIpInput(2, $event)"
                       @blur="validateSegment(2)"
@@ -348,6 +378,7 @@ onMounted(() => {
                       maxlength="3"
                       class="ip-seg"
                       id="ip3"
+                      :disabled="loginMode === 'test'"
                       :class="segClass(3)"
                       @input="handleIpInput(3, $event)"
                       @blur="validateSegment(3)"
@@ -362,6 +393,7 @@ onMounted(() => {
                       maxlength="3"
                       class="ip-seg"
                       id="ip4"
+                      :disabled="loginMode === 'test'"
                       :class="segClass(4)"
                       @input="handleIpInput(4, $event)"
                       @blur="validateSegment(4)"
@@ -432,7 +464,7 @@ onMounted(() => {
 
             <el-button :loading="loading" type="primary" size="large" class="login-btn" @click.prevent="handleLogin">
               <!-- <span v-if="!loading" class="btn-bolt">⚡</span> -->
-              <span>{{ loading ? "AUTHENTICATING..." : "LOGIN" }}</span>
+              <span>{{ loading ? "AUTHENTICATING..." : loginMode === "test" ? "LOGIN (TEST MODE)" : "LOGIN" }}</span>
             </el-button>
           </el-form>
         </div>
@@ -456,8 +488,10 @@ $bg-card: rgba(8, 16, 40, 0.75);
   justify-content: center;
   align-items: center;
   width: 100%;
-  min-height: 100%;
-  overflow: hidden;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 0;
   background: $bg-dark;
 }
 
@@ -817,7 +851,7 @@ $bg-card: rgba(8, 16, 40, 0.75);
 
 /* ---- Branding ---- */
 .branding {
-  padding: 48px 40px 20px;
+  padding: 30px 36px 14px;
   text-align: center;
 }
 .brand-company {
@@ -906,7 +940,84 @@ $bg-card: rgba(8, 16, 40, 0.75);
 
 /* ---- Form ---- */
 .form-body {
-  padding: 16px 40px 36px;
+  padding: 12px 36px 28px;
+}
+
+/* ---- Mode Section ---- */
+.mode-section {
+  margin-bottom: 16px;
+  background: rgba(0, 20, 60, 0.25);
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(0, 180, 255, 0.08);
+}
+.mode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.mode-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 2px;
+}
+.mode-hint {
+  font-size: 11px;
+  color: rgba(0, 180, 255, 0.65);
+  &.is-test {
+    color: rgba(103, 194, 58, 0.85);
+  }
+}
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 180, 255, 0.14);
+  background: rgba(4, 10, 25, 0.55);
+  color: rgba(208, 224, 245, 0.65);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  .mode-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transition: all 0.25s ease;
+  }
+  &:hover {
+    border-color: rgba(0, 180, 255, 0.35);
+    color: #e8f4ff;
+  }
+  &.active {
+    border-color: #00aaff;
+    background: rgba(0, 140, 255, 0.16);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 170, 255, 0.16);
+    .mode-dot {
+      background: #00ccff;
+      box-shadow: 0 0 8px rgba(0, 204, 255, 0.8);
+    }
+  }
+  &.test-btn.active {
+    border-color: #67c23a;
+    background: rgba(103, 194, 58, 0.15);
+    box-shadow: 0 0 12px rgba(103, 194, 58, 0.18);
+    .mode-dot {
+      background: #67c23a;
+      box-shadow: 0 0 8px rgba(103, 194, 58, 0.8);
+    }
+  }
 }
 
 /* ---- IP Section ---- */
@@ -919,6 +1030,10 @@ $bg-card: rgba(8, 16, 40, 0.75);
   transition: all 0.3s;
   &:hover {
     border-color: rgba(0, 180, 255, 0.15);
+  }
+  &.is-virtual {
+    opacity: 0.65;
+    border-style: dashed;
   }
 }
 .ip-section-header {

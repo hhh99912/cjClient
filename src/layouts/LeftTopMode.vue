@@ -44,11 +44,14 @@ $transition-time: 0.35s;
 .app-wrapper {
   @extend %clearfix;
   width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .fixed-header {
-  position: fixed;
-  top: 0;
+  flex-shrink: 0;
   z-index: 1002;
   width: 100%;
   display: flex;
@@ -69,7 +72,10 @@ $transition-time: 0.35s;
 }
 
 .main-container {
-  min-height: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
 }
 
 .sidebar-container {
@@ -77,37 +83,23 @@ $transition-time: 0.35s;
   transition: width $transition-time;
   width: var(--v3-sidebar-width) !important;
   height: 100%;
-  position: fixed;
-  left: 0;
+  flex-shrink: 0;
   z-index: 1001;
   overflow: hidden;
   border-right: var(--v3-sidebar-border-right);
-  padding-top: var(--v3-navigationbar-height);
 }
 
 .app-main {
-  transition: padding-left $transition-time;
-  padding-top: var(--v3-navigationbar-height);
-  padding-left: var(--v3-sidebar-width);
-  height: 100vh;
-  overflow: auto;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 
 .hideSidebar {
   .sidebar-container {
     width: var(--v3-sidebar-hide-width) !important;
-  }
-  .app-main {
-    padding-left: var(--v3-sidebar-hide-width);
-  }
-}
-
-.hasTagsView {
-  .sidebar-container {
-    padding-top: var(--v3-header-height);
-  }
-  .app-main {
-    padding-top: var(--v3-header-height);
   }
 }
 </style>

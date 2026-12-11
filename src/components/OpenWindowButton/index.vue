@@ -1,8 +1,8 @@
 <!-- src/components/OpenWindowButton/index.vue -->
 <script lang="ts" setup>
 import { ref, onMounted, onUnmounted, computed } from "vue"
-import { ElMessage, ElMessageBox } from "element-plus"
-import { Monitor, Plus } from "@element-plus/icons-vue"
+import { ElMessage } from "element-plus"
+import { Plus } from "@element-plus/icons-vue"
 
 const popupCount = ref(0)
 const maxPopups = ref(3)
@@ -20,15 +20,9 @@ const getIpcRenderer = () => {
       ipcRenderer.value = ipc
       return ipc
     }
-    // 方式2: 直接 require (某些配置下)
-    if (typeof require !== "undefined") {
-      const { ipcRenderer: ipc } = require("electron")
-      ipcRenderer.value = ipc
-      return ipc
-    }
-    // 方式3: 通过 window.electron (预加载脚本暴露)
-    if (window.electron && window.electron.ipcRenderer) {
-      ipcRenderer.value = window.electron.ipcRenderer
+    // 方式2: 通过 window.electron (预加载脚本暴露)
+    if ((window as any).electron && (window as any).electron.ipcRenderer) {
+      ipcRenderer.value = (window as any).electron.ipcRenderer
       return ipcRenderer.value
     }
     return null
@@ -92,39 +86,6 @@ const openPopup = async () => {
     console.error("❌ 打开窗口失败:", error)
     ElMessage.error("打开窗口失败，请查看控制台日志")
   }
-}
-
-// 关闭所有窗口
-const closeAllPopups = () => {
-  if (popupCount.value === 0) {
-    ElMessage.info("没有窗口需要关闭")
-    return
-  }
-
-  ElMessageBox.confirm(`确定要关闭所有 ${popupCount.value} 个窗口吗？`, "提示", {
-    confirmButtonText: "确定关闭",
-    cancelButtonText: "取消",
-    type: "warning"
-  })
-    .then(() => {
-      try {
-        const ipc = getIpcRenderer()
-        if (!ipc) {
-          ElMessage.error("IPC 通信不可用")
-          return
-        }
-        ipc.send("close-all-popups")
-        ElMessage.success("已发送关闭所有窗口指令")
-        // 乐观更新
-        popupCount.value = 0
-      } catch (error) {
-        console.error("❌ 关闭失败:", error)
-        ElMessage.error("关闭失败")
-      }
-    })
-    .catch(() => {
-      // 用户取消
-    })
 }
 
 // 更新窗口数量

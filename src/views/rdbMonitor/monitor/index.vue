@@ -78,7 +78,7 @@
       </div>
     </div>
 
-    <div id="resize" class="resize-line" @mousedown="handleMouseDown"><div class="resize-handle"></div></div>
+    <div id="resize" class="resize-line" @mousedown="handleMouseDown"><div class="resize-handle" /></div>
 
     <!-- ===== 图表区 ===== -->
     <div class="chart-area">
@@ -88,7 +88,7 @@
           <el-button size="small" @click="clearChart" :disabled="!chartRunning">清空</el-button>
         </div>
       </div>
-      <div class="echarts-container" ref="echartsContainer"></div>
+      <div class="echarts-container" ref="echartsContainer" />
     </div>
 
     <!-- ===== 订阅管理对话框 ===== -->
@@ -270,22 +270,20 @@
 </template>
 
 <script>
-import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from "vue"
+import { ref, reactive, computed, watch, onMounted, onUnmounted, onActivated, onDeactivated, nextTick } from "vue"
 import * as echarts from "echarts"
 import { ElMessage } from "element-plus"
 import { getAllDeviceFromDB, getPointsByDeviceId, getMonitorYcYxList, replaceMonitorSubscribe } from "@/api/pskxDB"
 import { controlPoint, updateRealtimeSub } from "@/api/pskxRtdb"
 
-import { getBaseApiUrl } from "@/api/config"
-const baseApiUrl = getBaseApiUrl()
+import { createEventSource } from "@/mock/sseMock"
 
 // 优化后的配置
-const MAX_CHART_POINTS = 1200 // 增加到1200个点，支持10分钟数据
 const SAMPLE_INTERVAL = 500 // 采样间隔500ms，减少数据量
 const DISPLAY_DURATION = 10 * 60 // 10分钟
 
 export default {
-  name: "MonitorSubscribe",
+  name: "monitor",
   setup() {
     // ========== 响应式数据 ==========
     const lookpointVisible = ref(false)
@@ -298,7 +296,7 @@ export default {
     const yxCheckList = ref([])
 
     let _deviceCache = null
-    let _pointsCache = {}
+    const _pointsCache = {}
 
     // SSE
     const sseConnected = ref(false)
@@ -314,7 +312,7 @@ export default {
     const echartsContainer = ref(null)
     let chart = null
     let chartDataMap = {}
-    let lastSampleTime = {}
+    const lastSampleTime = {}
     let chartTimer = null
 
     // 订阅对话框
@@ -416,7 +414,7 @@ export default {
       }
 
       // 批量更新数据
-      for (const [key, data] of latestValues) {
+      for (const [, data] of latestValues) {
         processSinglePoint(data)
       }
 
@@ -467,7 +465,7 @@ export default {
       }
 
       try {
-        eventSource = new EventSource(`${baseApiUrl}/api/rtdb/sse/realTime`)
+        eventSource = createEventSource("/api/rtdb/sse/realTime")
 
         eventSource.addEventListener("init", (event) => {
           try {
@@ -1161,6 +1159,22 @@ export default {
       document.addEventListener("visibilitychange", handleVisibilityChange)
     })
 
+    onActivated(() => {
+      if (chartRunning.value && !chartTimer) {
+        startChartUpdate()
+      }
+      nextTick(() => {
+        if (chart) chart.resize()
+      })
+    })
+
+    onDeactivated(() => {
+      if (chartTimer) {
+        clearInterval(chartTimer)
+        chartTimer = null
+      }
+    })
+
     onUnmounted(() => {
       disconnectSSE()
       stopChartUpdate()
@@ -1310,7 +1324,7 @@ export default {
 }
 
 .monitor-container {
-  height: 90vh;
+  height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--monitor-bg);
@@ -1371,7 +1385,8 @@ export default {
 .data-area {
   flex-shrink: 0;
   min-height: 80px;
-  height: 500px;
+  height: 52%;
+  max-height: calc(100% - 190px);
   background: var(--monitor-bg);
   border-bottom: 1px solid var(--monitor-border);
 
@@ -1638,6 +1653,7 @@ export default {
 
 .chart-area {
   flex: 1;
+  min-height: 140px;
   background: var(--monitor-card);
   display: flex;
   flex-direction: column;
@@ -1673,7 +1689,7 @@ export default {
   .echarts-container {
     flex: 1;
     width: 100%;
-    min-height: 200px;
+    min-height: 100px;
   }
 }
 

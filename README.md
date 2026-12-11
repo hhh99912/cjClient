@@ -29,28 +29,49 @@ pnpm dev
 pnpm up --latest
 ```
 
-## 打包
+## 打包（Windows 一键打包可执行程序）
 
 打包配置，请参考文档 [electron-builder](https://www.electron.build/)
 
+### Windows 一键打包指令（推荐）
+
+在 Windows 电脑项目根目录直接双击 `build-win.bat`，或在终端执行以下任一命令即可一键产出 **安装包 (`Setup.exe`)** 与 **绿色免安装单文件 (`Portable.exe`)**：
+
+```powershell
+# 方式 1：CMD / PowerShell 一键打包（同时产出 Setup 安装包 + Portable 绿色单文件版）
+npm run build:win
+
+# 方式 2：直接运行批处理脚本（支持自动检测依赖、配置国内镜像并打开输出目录）
+.\build-win.bat
+
+# 方式 3：仅打绿色单文件 / 仅打免安装解压目录 / PowerShell 脚本
+npm run build:win-portable
+npm run build:win-dir
+powershell -ExecutionPolicy Bypass -File .\build-win.ps1
+```
+
+产物输出目录：`release/v{版本号}-win32/`
+
+- `KND-PSKX-v{版本号}-win-x64-Setup.exe`：Windows 标准安装程序（支持自选安装路径、创建桌面与开始菜单快捷方式）
+- `KND-PSKX-v{版本号}-win-x64-Portable.exe`：绿色单文件免安装版（双击即用，无需管理员权限）
+
+### 其他平台构建指令
+
 ```bash
-# 根据当前系统环境构建
-pnpm build
+# 仅构建渲染端 + Electron 主进程 (dist/)
+npm run build:electron
 
 # 打包成解压后的目录
-pnpm build:dir
+npm run build:dir
 
 # 构建 linux 安装包, 已设置构建 AppImage 与 deb 文件
-pnpm build:linux
+npm run build:linux
 
 # 构建 MacOS 安装包 (只有在 MacOS 系统上打包), 已设置构建 dmg 文件
-pnpm build:macos
+npm run build:macos
 
-# 构建 x64 位 exe
-pnpm build:win-x64
-
-# 构建 x32 位 exe
-pnpm build:win-x32
+# 构建 x32 位 Windows exe
+npm run build:win-x32
 ```
 
 ## 代码格式检查

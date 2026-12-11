@@ -29,16 +29,18 @@ export default class WinMain {
   private static winOption: BrowserWindowConstructorOptions = {
     icon: AppConfig.getAppLogo(),
     title: AppConfig.getAppTitle(),
+    width: 1440,
+    height: 900,
     minWidth: 1024,
-    minHeight: 768,
-    show: false,
+    minHeight: 700,
+    show: true,
     frame: true,
     center: true,
     hasShadow: false,
     resizable: true,
     fullscreenable: true,
     autoHideMenuBar: true,
-    backgroundColor: "transparent",
+    backgroundColor: "#0a1628",
     webPreferences: {
       devTools: true,
       webSecurity: false,
@@ -73,34 +75,49 @@ export default class WinMain {
   static create() {
     if (this.winInst) return
 
-    this.winInst = new BrowserWindow(this.winOption)
+    const bounds = AppConfig.getInitialWindowBounds()
+    this.winInst = new BrowserWindow({
+      ...this.winOption,
+      width: bounds.width,
+      height: bounds.height
+    })
     this.winInst.removeMenu()
+    if (bounds.shouldMaximize) {
+      this.winInst.maximize()
+    }
+    AppConfig.applyAutoZoom(this.winInst)
+
     if (AppConfig.IS_DEV_MODE) {
       this.winInst.loadURL(AppConfig.getWinUrl())
     } else {
       this.winInst.loadFile(AppConfig.getWinUrl())
     }
 
-    // 启用 remote
-    remote.enable(this.winInst.webContents)
-
-    // 快捷键：打开/关闭控制台
-    globalShortcut.register("Alt+Shift+D", () => {
-      if (this.winInst && !this.winInst.isDestroyed()) {
-        const winCtns = this.winInst.webContents
-        if (winCtns.isDevToolsOpened()) {
-          winCtns.closeDevTools()
-        } else {
-          this.openDevtool()
-        }
-      }
+    this.winInst.webContents.on("dom-ready", () => {
+      AppConfig.applyAutoZoom(this.winInst)
     })
 
     // 窗口-准备好显示
     this.winInst.on("ready-to-show", () => {
       this.printf("[main.win.即将显示]", "<ready-to-show>")
-      this.show(true)
-      this.winInst?.center()
+      AppConfig.applyAutoZoom(this.winInst)
+      this.winInst?.show()
+    })
+
+    // 延后初始化 remote 与快捷键，不阻塞页面首屏加载
+    setImmediate(() => {
+      if (!this.winInst || this.winInst.isDestroyed()) return
+      remote.enable(this.winInst.webContents)
+      globalShortcut.register("Alt+Shift+D", () => {
+        if (this.winInst && !this.winInst.isDestroyed()) {
+          const winCtns = this.winInst.webContents
+          if (winCtns.isDevToolsOpened()) {
+            winCtns.closeDevTools()
+          } else {
+            this.openDevtool()
+          }
+        }
+      })
     })
 
     // 窗口-即将关闭
@@ -162,6 +179,9 @@ export default class WinMain {
     }
 
     const win = WinPopup.create(options)
+    if (!win) {
+      throw new Error(`创建弹窗失败或已达到上限 ${this.maxPopups}`)
+    }
     this.popupWindows.push(win)
 
     // 窗口关闭时清理

@@ -1,4 +1,4 @@
-﻿import { type DataPoint } from "./types";
+import { type DataPoint } from "./types";
 
 // ===== 22 个电力系统数据点 =====
 export const POWER_DATA_POINTS: DataPoint[] = [
